@@ -1,23 +1,23 @@
 # Feedback Hub (demo)
 
-A self-guided demo of the Feedback Hub, a tracker I built to log defects and feature requests across everything I build with AI: apps, Claude skills, project instructions, and finished outputs such as a portfolio site or a resume.
+A self-guided demo of the Feedback Hub, a tracker I built to log defects and feature requests across everything I build: apps, Claude skills, project instructions, and finished outputs such as a portfolio site or a resume.
 
 Everything in this demo is invented. Changes stay in your browser tab, and "Reset demo" restores the starting data.
 
-## Try it
+## Try it - No install or build step
 
-Open the live demo from the link on my portfolio site, or open `index.html` in a browser. There is no install and no build step. A six-step tour starts on its own and takes about two minutes. Skip it any time, replay it from the top bar, or explore on your own.
+Open the live demo from www.jenfeiock.com, or open `index.html` in a browser. A six-step tour starts on its own and takes about two minutes. Skip it any time, replay it from the top bar, or explore on your own.
 
 The demo is meant to show two things: **systems thinking** (one cause behind several defects, fixed once) and **strategic product planning** (options weighed, work sequenced, and what is not being built written down).
 
 ## The problem
 
-I build and maintain several tools, and I am both the product manager and the only user. Reports lived in chat threads and scattered notes, so the same problem could come back without anyone noticing, and a fix left no trail of why it was made.
+I build and maintain several tools, and I am both the product manager and sole user. Reports lived in chat threads and scattered notes, so the same problem could come back without anyone noticing, and a fix left no trail of why it was made.
 
 ## What the Hub does
 
 - One queue for defects and feature requests across apps, skills, project instructions and outputs.
-- Each item keeps a root cause (defects only), a note that records the root cause, the resolution, how to undo it and what is pending, links to the conversation where the work happened, and related items.
+- Each item keeps a root cause (defects only), a note that records the root cause, the resolution, how to undo it and what is pending, links to the conversation where the work happened, and related items such as the PR.
 - A Trends view groups defects by shared root cause, so one fix can close several and repeat problems show up as a pattern.
 - Open work carries a plan: which pass it belongs to (quick fixes first, shared causes together, bigger changes later), what it is waiting on, and when to revisit it.
 - Item keys never change. Converting a defect to a request creates a new linked item and marks the original Converted, because the keys are referenced from outside the Hub.
@@ -25,7 +25,7 @@ I build and maintain several tools, and I am both the product manager and the on
 
 ## How items get in
 
-Capture was the first thing I had to get right, because a tracker nobody feeds is useless. I went through three versions.
+Capture was the first thing I had to get right; a poorly fed backlog is useless. I went through three versions.
 
 | Version | How I reported | Context switches | What went wrong |
 |---|---|---|---|
@@ -33,16 +33,15 @@ Capture was the first thing I had to get right, because a tracker nobody feeds i
 | A link to the Hub inside each app | One click to a new tab, fill in the form, return | 2 (out and back), but one step shorter | It worked for apps. It did nothing for a Claude chat |
 | A logging skill, inside the chat | Say what happened. Claude checks for duplicates, says what it would log, and logs it after I reply "yes" | 0, plus one confirm reply | Depends on a connector I had to learn to trust |
 
-The counts come from how the screens work, not from timing. **I have not measured time saved.** The design intent is less friction, so I report more, and I stay on the task I was working on.
+The counts come from how the screens work, not from timing. **I have not measured time saved.** The design intent is less friction so reporting is fast and effective and I stay on task.
 
-The switch mattered more than the clicks. Each trip to a separate tab pulled me off what I was doing, and I would often come back with a new feature idea and go off on a side quest. When I brainstormed with Claude, I lost track of the small problems I noticed along the way, or I lost the thread of the brainstorm trying to write them down.
+The switch mattered more than the clicks. Each trip to a separate tab pulled me off what I was doing, and I would often come back with a new feature idea and go down a new rabbit hole. When I brainstormed with Claude, I lost track of the small problems I noticed along the way, or I lost the thread of the brainstorm trying to write them down.
 
-I was slow to trust connectors. I did not yet know how to use one properly or how to troubleshoot what it connected to. So the logging skill is deliberately narrow. It logs new items, writes consistent notes when a fix is delivered, and holds ideas until a natural pause so it does not interrupt the work.
+I was slow to trust connectors. I did not yet know how to use one properly or how to troubleshoot what it connected to. The resulting approach was a deliberately narrow logging skill. It logged new items, wrote consistent notes when a fix was delivered, and held ideas until a natural pause to avoid disruption.
 
 Two honest notes on the guardrails:
-
-- The limits are **instructions plus my confirmation**. They are not permissions enforced by the database. The connector is not restricted to the Hub's own tables.
-- **Claude drafts and logs. Only I move an item to Verify or Done.** That decision is mine, and the demo shows it in the transcripts.
+- The limits are **instructions plus my confirmation**. They are not permissions enforced by the database. The connector is not restricted to the Hub's own tables. This of course surfaced my own uninformed system design approach in Supabase and became its own set of features to be logged in the Hub and prioritized.
+- **Claude drafts and logs. Only I move an item to Verify or Done.** That decision is mine as sole operator because it requires me to QA Claude's work and the demo shows it in the transcripts.
 
 The skill also reuses existing root-cause wording exactly. The Trends view groups only identical wording, so consistent capture is what makes a pattern visible.
 
@@ -68,10 +67,3 @@ The transcripts behind each "Open" link are mock chats that follow how the real 
 I built this with Claude as a build partner. I set the requirements, reviewed each design before it was built, and tested previews before merging. The demo is generated from the real app by a script that swaps the data layer and adds the tour, so it can be rebuilt when the real Hub changes.
 
 Checked: the tour and transcripts in desktop and phone-width Chrome, no network calls from the page, and no real names, keys or addresses in the repo. Not checked: Safari and iOS, dark mode, and screen readers.
-
-## What I would do next
-
-- Rethink the product types. Skills could be a broader "capabilities" type, and some things I track are goals, not built things.
-- Add the "Outputs and artifacts" type to the real Hub, with its own request and database change.
-- Turn the root-cause clusters into a standing review, so a repeated cause prompts a decision instead of another patch.
-- Measure the capture time difference instead of describing it.
