@@ -1179,10 +1179,9 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     { text: "Four defects across three products share one cause: dates stored as text. Trends only groups identical wording, so consistent capture matters.",
       setup: function () { closeSheet(); trendKind = "defect"; setTab("trends"); },
       target: function () { var h = byText("#trendsView .card h3", "Shared root causes"); return h && h.closest(".card"); } },
-    { text: "Ideas and bugs surface mid-task. This chat held two and logged both at a pause, so the work never lost focus.",
+    { text: "Ideas and bugs surface mid-task. This chat held two and logged both at a pause, so the work never lost focus. Click Open to read it.",
       sheet: true, setup: function () { setTab("queue"); openSheet("i-r04"); },
-      target: function () { return document.querySelector(".sheet a.linkbtn:not([hidden])"); },
-      action: { label: "Read the chat", fn: function () { showChat(CHAT + "portfolio-outline"); } } },
+      target: function () { return document.querySelector(".sheet a.linkbtn:not([hidden])"); }, clickable: true },
     { text: "The fourth recurrence. I chose to fix the cause, not patch one screen. The three earlier defects are linked in Related items, above the notes.",
       sheet: true, setup: function () { openSheet("i-d12"); }, target: notesBox,
       action: { label: "Read the chat", fn: function () { showChat(CHAT + "def-012"); } } },
@@ -1199,6 +1198,8 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     var u = tourUi;
     u.block = el("div", { class: "tour-block" });
     u.hole = el("div", { class: "tour-hole" });
+    u.block.addEventListener("mousemove", function (e) { u.block.style.cursor = tourHit(e) ? "pointer" : ""; });
+    u.block.addEventListener("click", function (e) { var t = tourHit(e); if (t) t.click(); });
     u.n = el("div", { class: "tour-n" });
     u.t = el("p", { class: "tour-t" });
     u.back = el("button", { class: "btn", type: "button", text: "Back", onclick: function () { tourGo(-1); } });
@@ -1224,6 +1225,12 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     u.next.textContent = tourIx === TOUR.length - 1 ? "Finish" : "Next";
     if (s.action) { u.act.hidden = false; u.act.textContent = s.action.label; u.act.onclick = s.action.fn; } else u.act.hidden = true;
     setTimeout(function () { if (tourUi !== u) return; tourPlace(true); if (sh) { sh.style.transition = "opacity .2s"; sh.style.opacity = "1"; } u.tip.style.opacity = "1"; u.next.focus({ preventScroll: true }); }, 140);
+  }
+  function tourHit(e) {
+    var s = TOUR[tourIx]; if (!s || !s.clickable) return null;
+    var t = s.target(); if (!t) return null;
+    var r = t.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? t : null;
   }
   function tourGo(d) {
     var n = tourIx + d;
