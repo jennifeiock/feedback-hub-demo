@@ -191,18 +191,21 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 /* demo additions */
 .k-output{--k:var(--p3);--k-bg:var(--p3-bg)}
 .demobar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
-.in-box{width:min(620px,100%);padding:18px 20px 16px}
-.in-top{margin-bottom:10px}.in-kicker{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
-.in-cap{margin:0;font-size:16px;line-height:1.4;min-height:44px}
-.in-chat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:200px;max-height:min(330px,38vh);overflow:auto;display:grid;gap:8px;align-content:start;background:var(--surface)}
-.in-turn,.in-row{opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease}
-.in-turn.in-show,.in-row.in-show{opacity:1;transform:none}
-.in-hub{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.in-hub-h{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px}
-.in-empty{color:var(--ink-2);font-size:14px}
-.in-row{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
-.in-key{font:600 12px/1.6 var(--mono)}.in-meta{grid-column:2;color:var(--ink-2);font-size:12px}
-@media (prefers-reduced-motion:reduce){.in-turn,.in-row{transition:none}.tour-hole,.tour-tip{transition:none}}
+.intro{background:rgba(0,0,0,.72)}
+.in-box{width:min(820px,100%);padding:20px 22px 16px;border:1px solid var(--ink-2)}
+.in-kicker{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.in-head{margin:0 0 12px;font-size:22px;line-height:1.25}
+.in-bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:14px}.in-bar i{display:block;height:100%;width:0;background:var(--accent)}.in-bar.in-full i{width:100%}
+.in-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.in-card{border:2px solid var(--line);border-radius:10px;padding:14px;opacity:.35;transition:opacity .4s ease,border-color .4s ease;min-height:170px}
+.in-card.in-on{opacity:1;border-color:var(--accent)}
+.in-n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:600 13px/1 var(--mono);margin-bottom:8px}
+.in-lab{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px}
+.in-body p{margin:0 0 8px;font-size:16px;line-height:1.4}
+.in-row{display:grid;gap:2px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.in-key{font:600 12px/1.6 var(--mono)}
+.in-note{color:var(--ink-2)}
+@media (max-width:700px){.in-cards{grid-template-columns:1fr}.in-card{min-height:0}.in-head{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.in-card,.in-bar i{transition:none}.tour-hole,.tour-tip{transition:none}}
 .demobtns{display:flex;gap:8px}
 .tour-block{position:fixed;inset:0;z-index:100}
 .tour-hole{transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease;position:fixed;z-index:101;border-radius:8px;box-shadow:0 0 0 9999px rgba(10,14,25,.62);outline:2px solid #fff;pointer-events:none}
@@ -1187,40 +1190,39 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     closeSheet();
     var u = introUi = { timers: [] };
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    u.cap = el("p", { class: "in-cap", "aria-live": "polite" });
-    u.chat = el("div", { class: "in-chat" });
-    u.hub = el("div", { class: "in-hub" }, el("div", { class: "in-hub-h", text: "Feedback Hub queue" }), el("div", { class: "in-empty", text: "No new items yet" }));
+    var TOTAL = 7000;
     u.skip = el("button", { class: "btn", type: "button", text: "Skip intro", onclick: function () { introEnd(true); } });
     u.go = el("button", { class: "btn primary", type: "button", text: "Start the tour", hidden: true, onclick: function () { introEnd(true); } });
+    u.bar = el("div", { class: "in-bar" }, el("i"));
+    function card(n, label, body) { return el("div", { class: "in-card" }, el("div", { class: "in-n", text: n }), el("div", { class: "in-lab", text: label }), body); }
+    u.c1 = card("1", "In the chat", el("div", { class: "in-body" }, el("p", { text: "You are mid-task. Two side ideas come up: a broken contact link, and an idea for a demo." })));
+    u.chat = el("div", { class: "in-body in-chat" }, el("p", {}, el("b", { text: "Claude: " }), "Good place to pause. Log both?"), el("p", {}, el("b", { text: "You: " }), "Yes."));
+    u.c2 = card("2", "At a natural pause", u.chat);
+    u.hub = el("div", { class: "in-body in-hub" },
+      el("div", { class: "in-row" }, el("span", { class: "in-key", text: "DEF-014" }), el("span", { class: "in-title", text: "Contact link opens a blank mail window" })),
+      el("div", { class: "in-row" }, el("span", { class: "in-key", text: "REQ-004" }), el("span", { class: "in-title", text: "Two-minute guided demo for each case study" })),
+      el("p", { class: "in-note", text: "No new tab. No form." }));
+    u.c3 = card("3", "In the Hub", u.hub);
     u.root = el("div", { class: "dm intro", id: "introView", role: "dialog", "aria-modal": "true", "aria-label": "How work gets into the Hub" },
       el("div", { class: "dm-box in-box" },
-        el("div", { class: "in-top" }, el("div", { class: "in-kicker", text: "How work gets in" }), u.cap),
-        u.chat, u.hub,
+        el("div", { class: "in-kicker", text: "How work gets in" }),
+        el("h2", { class: "in-head", text: "Capture without leaving your work" }),
+        u.bar,
+        el("div", { class: "in-cards" }, u.c1, u.c2, u.c3),
         el("div", { class: "dm-foot btnrow" }, u.go, u.skip)));
     document.body.append(u.root);
     u.keys = function (e) { if (e.key === "Escape") { e.stopImmediatePropagation(); introEnd(true); } };
     document.addEventListener("keydown", u.keys, true);
-    function say(who, text) {
-      var row = el("div", { class: "turn in-turn " + (who === "You" ? "you" : "claude") }, el("b", { text: who }), el("div", { text: text }));
-      u.chat.append(row); u.chat.scrollTop = u.chat.scrollHeight;
-      requestAnimationFrame(function () { row.classList.add("in-show"); });
-    }
-    function addRow(key, title, meta, pri) {
-      var e0 = u.hub.querySelector(".in-empty"); if (e0) e0.remove();
-      var row = el("div", { class: "in-row" }, el("span", { class: "in-key", text: key }), el("span", { class: "in-title", text: title }), el("span", { class: "in-meta", text: meta + " · " + pri }));
-      u.hub.append(row); requestAnimationFrame(function () { row.classList.add("in-show"); });
-    }
-    var beats = [
-      [0, function () { u.cap.textContent = "You are mid-task in a chat, working on something else."; say("You", "Let's outline the Feedback Hub case study."); say("Claude", "Draft outline: the problem, how it works, the decisions, what is next."); }],
-      [4500, function () { u.cap.textContent = "A side thought comes up. Claude holds it so the work keeps its focus."; say("You", "Oh, the contact link opens a blank mail window. Also, each case study needs a two-minute demo."); say("Claude", "Noted. I will hold both so we stay on the outline."); }],
-      [9500, function () { u.cap.textContent = "At a natural pause, Claude asks. You confirm."; say("Claude", "Good place to pause. Two things came up for Portfolio Site. Log both?"); say("You", "Yes. Make the demo P1."); }],
-      [14000, function () { u.cap.textContent = "They land in the Hub. No tab switch, no form."; say("Claude", "Logged DEF-014 and REQ-004. Back to the outline."); addRow("DEF-014", "Contact link opens a blank mail window on desktop", "Portfolio Site", "P2"); addRow("REQ-004", "Two-minute guided demo for each case study", "Portfolio Site", "P1"); }],
-      [17500, function () { u.go.hidden = false; u.skip.hidden = true; u.go.focus(); }]
-    ];
-    if (reduce) { beats.forEach(function (b) { b[1](); }); } else beats.forEach(function (b) { u.timers.push(setTimeout(b[1], b[0])); });
-    if (!reduce) u.skip.focus(); 
+    function lit(c) { c.classList.add("in-on"); }
+    function done() { u.go.hidden = false; u.skip.hidden = true; u.go.focus(); }
+    if (reduce) { [u.c1, u.c2, u.c3].forEach(lit); u.bar.classList.add("in-full"); done(); return; }
+    lit(u.c1);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { u.bar.firstChild.style.transition = "width " + TOTAL + "ms linear"; u.bar.firstChild.style.width = "100%"; }); });
+    u.timers.push(setTimeout(function () { lit(u.c2); }, 2200));
+    u.timers.push(setTimeout(function () { lit(u.c3); }, 4400));
+    u.timers.push(setTimeout(done, TOTAL));
+    u.skip.focus();
   }
-
   function showApp() {
     $("#appView").hidden = false; renderAll();
     load().then(function () {
@@ -1283,7 +1285,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     u.tip.style.opacity = "0";
     u.n.textContent = "Step " + (tourIx + 1) + " of " + TOUR.length;
     u.t.textContent = s.text;
-    u.back.disabled = tourIx === 0;
+    u.back.hidden = tourIx === 0;
     u.next.textContent = tourIx === TOUR.length - 1 ? "Finish" : "Next";
     if (s.action) { u.act.hidden = false; u.act.textContent = s.action.label; u.act.onclick = s.action.fn; } else u.act.hidden = true;
     setTimeout(function () { if (tourUi !== u) return; tourPlace(true); if (sh) { sh.style.transition = "opacity .2s"; sh.style.opacity = "1"; } u.tip.style.opacity = "1"; u.next.focus({ preventScroll: true }); }, 140);
