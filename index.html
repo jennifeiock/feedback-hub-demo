@@ -191,12 +191,18 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 /* demo additions */
 .k-output{--k:var(--p3);--k-bg:var(--p3-bg)}
 .demobar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
-.tour{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:14px}
-.tour summary{cursor:pointer;font-weight:600}
-.tour ol{margin:10px 0 4px;padding-left:20px;display:grid;gap:10px}
-.tour li{padding-left:4px}.tour li span{color:var(--ink-2)}
-.tour .go{margin-top:4px;display:block;width:fit-content}
-.dm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:50}
+.demobtns{display:flex;gap:8px}
+.tour-block{position:fixed;inset:0;z-index:100}
+.tour-hole{position:fixed;z-index:101;border-radius:8px;box-shadow:0 0 0 9999px rgba(10,14,25,.62);outline:2px solid #fff;pointer-events:none}
+.tour-tip{position:fixed;z-index:102;width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tour-n{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.tour-t{margin:0 0 12px;font-size:15px;line-height:1.45}
+.tour-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour-btns .skip{margin-left:auto;background:none;border:0;color:var(--ink-2);text-decoration:underline;cursor:pointer;padding:6px}
+.dm-body h3{margin:0 0 2px;font-size:14px}.dm-body p{margin:0;color:var(--ink-2)}
+.dm-foot.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:700px){.tour-tip{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}}
+.dm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:200}
 .dm-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;max-width:640px;width:100%;max-height:86vh;display:flex;flex-direction:column}
 .dm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .dm-head h2{margin:0;font-size:16px}.dm-head p{margin:2px 0 0;color:var(--ink-2);font-size:12px}
@@ -213,7 +219,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 <section id="appView" hidden>
   <div class="demobar" id="demoBar" role="note">
     <span><b>Demo.</b> Every product and item here is invented. Changes stay in this browser tab only.</span>
-    <button class="btn xs" id="resetBtn" type="button">Reset demo</button>
+    <span class="demobtns"><button class="btn xs" id="replayBtn" type="button">Replay tour</button> <button class="btn xs" id="resetBtn" type="button">Reset demo</button></span>
   </div>
   <header class="top">
     <div>
@@ -230,7 +236,6 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   </header>
 
   <div id="schemaBanner" class="banner" hidden></div>
-  <details id="tour" class="tour"></details>
 
   <div class="tabs" role="tablist">
     <button role="tab" id="tabQueue" aria-selected="true" type="button">Queue</button>
@@ -1152,42 +1157,137 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     setTimeout(function () { if (rows[0]) rows[0].nm.focus(); }, 30);
   }
 
-  /* ---------- demo: tour, reset, mock chat transcripts ---------- */
-  function showApp() { $("#appView").hidden = false; renderAll(); load(); }
+  /* ---------- demo: spotlight tour, reset, mock chat transcripts ---------- */
+  var CHAT = "https://demo.invalid/chat/", dmClose = null, tourIx = -1, tourUi = null;
+  function showApp() {
+    $("#appView").hidden = false; renderAll();
+    load().then(function () {
+      var seen = false; try { seen = sessionStorage.getItem("fb-demo-toured") === "1"; } catch (e) {}
+      if (!seen) setTimeout(tourStart, 350);
+    });
+  }
   function resetDemo() {
+    tourEnd(false);
     try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
     db = null; F.products = []; F.type = "all"; F.statuses = OPEN_IDS.slice(); F.platform = "all"; F.q = ""; $("#fq").value = "";
     closeSheet(); setTab("queue"); load().then(function () { toast("Demo reset to its starting data."); });
   }
-  function renderTour() {
-    var box = $("#tour"); box.textContent = "";
-    var open = true; try { open = sessionStorage.getItem("fb-demo-tour") !== "closed"; } catch (e) {}
-    box.open = open;
-    box.addEventListener("toggle", function () { try { sessionStorage.setItem("fb-demo-tour", box.open ? "open" : "closed"); } catch (e) {} });
-    function step(title, text, label, fn) {
-      return el("li", {}, el("b", { text: title + ". " }), el("span", { text: text }), label ? el("button", { class: "btn xs go", type: "button", text: label, onclick: fn }) : null);
-    }
-    box.append(el("summary", { text: "Start here: a two-minute tour" }),
-      el("ol", {},
-        step("Read the biggest open problem", "DEF-012 is a P1. Read its root cause and the note on what was ruled out.", "Open DEF-012", function () { setTab("queue"); openSheet("i-d12"); }),
-        step("Follow the conversation behind it", "Inside DEF-012, press Open next to the link. In the real Hub it opens the Claude chat where the decision was made. Here it shows a short mock transcript.", "", null),
-        step("Move something forward", "DEF-010 is waiting for you to verify a fix. Open it, set the status to Done and save. The stats strip updates.", "Open DEF-010", function () { setTab("queue"); openSheet("i-d10"); }),
-        step("Find the pattern", "Open Trends and look at Shared root causes. One cause, dates stored as text, appears four times across three products. REQ-007 is the action that came out of it.", "Open Trends", function () { closeSheet(); setTab("trends"); }),
-        step("See a conversion", "DEF-016 was reported as a defect, then converted to REQ-008 because nothing was broken. Its key never changed.", "Open DEF-016", function () { setTab("queue"); openSheet("i-d16"); })));
+  function byText(sel, txt) { return Array.prototype.filter.call(document.querySelectorAll(sel), function (n) { return n.textContent === txt; })[0]; }
+  function notesBox() { return document.querySelector("#fNotes"); }
+
+  var TOUR = [
+    { text: "Four defects across three products share one cause: dates stored as text. Trends only groups identical wording, so consistent capture matters.",
+      setup: function () { closeSheet(); trendKind = "defect"; setTab("trends"); },
+      target: function () { var h = byText("#trendsView .card h3", "Shared root causes"); return h && h.closest(".card"); } },
+    { text: "Ideas and bugs surface mid-task. This chat held two and logged both at a pause, so the work never lost focus.",
+      setup: function () { closeSheet(); setTab("queue"); openSheet("i-r04"); },
+      target: function () { return document.querySelector(".sheet a.linkbtn:not([hidden])"); },
+      action: { label: "Read the chat", fn: function () { showChat(CHAT + "portfolio-outline"); } } },
+    { text: "The fourth recurrence. Claude diagnosed; I decided to fix the cause, not patch one screen again. The note records what was ruled out.",
+      setup: function () { closeSheet(); openSheet("i-d12"); }, target: notesBox,
+      action: { label: "Read the chat", fn: function () { showChat(CHAT + "def-012"); } } },
+    { text: "The pattern became a planned action: options weighed, one chosen, a success measure set, and a condition for revisiting it.",
+      setup: function () { closeSheet(); openSheet("i-r07"); }, target: notesBox },
+    { text: "Work is planned in passes: quick fixes first, shared causes together, bigger changes later. REQ-002 waits on REQ-007.",
+      setup: function () { closeSheet(); openSheet("i-r02"); }, target: notesBox },
+    { text: "What is not being built matters too. This was declined with a reason and a condition for revisiting it.",
+      setup: function () { closeSheet(); openSheet("i-r09"); }, target: notesBox }
+  ];
+
+  function tourStart() {
+    tourEnd(false); tourIx = 0; tourUi = {};
+    var u = tourUi;
+    u.block = el("div", { class: "tour-block" });
+    u.hole = el("div", { class: "tour-hole" });
+    u.n = el("div", { class: "tour-n" });
+    u.t = el("p", { class: "tour-t" });
+    u.back = el("button", { class: "btn", type: "button", text: "Back", onclick: function () { tourGo(-1); } });
+    u.next = el("button", { class: "btn primary", type: "button", onclick: function () { tourGo(1); } });
+    u.act = el("button", { class: "btn", type: "button", hidden: true });
+    u.skip = el("button", { class: "skip", type: "button", text: "Skip tour", onclick: function () { tourEnd(false); } });
+    u.tip = el("div", { class: "tour-tip", role: "dialog", "aria-label": "Guided tour" }, u.n, u.t, el("div", { class: "tour-btns" }, u.back, u.next, u.act, u.skip));
+    document.body.append(u.block, u.hole, u.tip);
+    u.keys = function (e) { if (e.key === "Escape" && !dmClose) { e.stopPropagation(); tourEnd(false); } };
+    u.resize = function () { tourPlace(false); };
+    document.addEventListener("keydown", u.keys, true); window.addEventListener("resize", u.resize);
+    tourShow();
   }
+  function tourShow() {
+    var s = TOUR[tourIx], u = tourUi;
+    s.setup();
+    u.n.textContent = "Step " + (tourIx + 1) + " of " + TOUR.length;
+    u.t.textContent = s.text;
+    u.back.disabled = tourIx === 0;
+    u.next.textContent = tourIx === TOUR.length - 1 ? "Finish" : "Next";
+    if (s.action) { u.act.hidden = false; u.act.textContent = s.action.label; u.act.onclick = s.action.fn; } else u.act.hidden = true;
+    setTimeout(function () { if (tourUi !== u) return; tourPlace(true); u.next.focus(); }, 140);
+  }
+  function tourGo(d) {
+    var n = tourIx + d;
+    if (n < 0) return;
+    if (n >= TOUR.length) { tourEnd(true); return; }
+    tourIx = n; tourShow();
+  }
+  function tourPlace(scroll) {
+    var u = tourUi; if (!u) return;
+    var t = TOUR[tourIx].target(), tip = u.tip, hole = u.hole, vw = window.innerWidth, vh = window.innerHeight, narrow = vw <= 700;
+    if (!t) { hole.style.display = "none"; tip.style.left = Math.max(12, (vw - tip.offsetWidth) / 2) + "px"; tip.style.top = Math.max(12, (vh - tip.offsetHeight) / 2) + "px"; return; }
+    if (scroll) t.scrollIntoView({ block: narrow ? "start" : "center", inline: "nearest" });
+    var r = t.getBoundingClientRect(), pad = 6;
+    var top = Math.max(4, r.top - pad), left = Math.max(4, r.left - pad), bottom = Math.min(vh - 4, r.bottom + pad), right = Math.min(vw - 4, r.right + pad);
+    hole.style.display = "block"; hole.style.top = top + "px"; hole.style.left = left + "px"; hole.style.width = Math.max(0, right - left) + "px"; hole.style.height = Math.max(0, bottom - top) + "px";
+    if (narrow) { tip.style.top = ""; tip.style.left = ""; return; }
+    var tw = tip.offsetWidth, th = tip.offsetHeight, gap = 14, x, y;
+    if (vh - bottom >= th + gap + 8) { y = bottom + gap; x = Math.min(Math.max(12, left), vw - tw - 12); }
+    else if (top >= th + gap + 8) { y = top - gap - th; x = Math.min(Math.max(12, left), vw - tw - 12); }
+    else if (left >= tw + gap + 8) { x = left - gap - tw; y = Math.min(Math.max(12, top), vh - th - 12); }
+    else if (vw - right >= tw + gap + 8) { x = right + gap; y = Math.min(Math.max(12, top), vh - th - 12); }
+    else { x = Math.max(12, (vw - tw) / 2); y = vh - th - 16; }
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function tourEnd(finished) {
+    var u = tourUi; if (!u) return;
+    document.removeEventListener("keydown", u.keys, true); window.removeEventListener("resize", u.resize);
+    [u.block, u.hole, u.tip].forEach(function (n) { n.remove(); });
+    tourUi = null; tourIx = -1; closeSheet();
+    try { sessionStorage.setItem("fb-demo-toured", "1"); } catch (e) {}
+    if (finished) showClosing();
+  }
+
+  /* modals: one at a time; Escape closes the modal before anything underneath */
+  function openModal(box) {
+    if (dmClose) dmClose();
+    var m = el("div", { class: "dm", id: "demoModal" }, box);
+    var close = function () { m.remove(); dmClose = null; if (tourUi) tourUi.next.focus(); };
+    dmClose = close;
+    m.addEventListener("click", function (e) { if (e.target === m) close(); });
+    document.body.append(m);
+    return close;
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && dmClose) { e.stopImmediatePropagation(); dmClose(); } }, true);
+
   function showChat(url) {
     var c = (window.FB_CHATS || {})[url]; if (!c) return;
-    var prev = document.getElementById("demoModal"); if (prev) prev.remove();
-    var close = function () { m.remove(); document.removeEventListener("keydown", esc); };
-    var esc = function (e) { if (e.key === "Escape") close(); };
-    var m = el("div", { class: "dm", id: "demoModal" },
-      el("div", { class: "dm-box", role: "dialog", "aria-modal": "true", "aria-label": c.title },
-        el("div", { class: "dm-head" }, el("div", {}, el("h2", { text: c.title }), el("p", { text: "Mock transcript" })), el("button", { class: "btn xbtn", type: "button", "aria-label": "Close", text: "✕", onclick: close })),
-        el("div", { class: "dm-body" }, c.turns.map(function (t) { return el("div", { class: "turn " + (t[0] === "You" ? "you" : "claude") }, el("b", { text: t[0] }), el("div", { text: t[1] })); })),
-        el("div", { class: "dm-foot", text: "Demo transcript. In the real Hub this link opens the actual chat where the work and the decision happened, outside the Hub." })));
-    m.addEventListener("click", function (e) { if (e.target === m) close(); });
-    document.addEventListener("keydown", esc);
-    document.body.append(m);
+    var close;
+    var box = el("div", { class: "dm-box", role: "dialog", "aria-modal": "true", "aria-label": c.title },
+      el("div", { class: "dm-head" }, el("div", {}, el("h2", { text: c.title }), el("p", { text: "Mock transcript" })), el("button", { class: "btn xbtn", type: "button", "aria-label": "Close", text: "✕", onclick: function () { close(); } })),
+      el("div", { class: "dm-body" }, c.turns.map(function (t) { return el("div", { class: "turn " + (t[0] === "You" ? "you" : "claude") }, el("b", { text: t[0] }), el("div", { text: t[1] })); })),
+      el("div", { class: "dm-foot", text: "Demo transcript. In the real Hub this link opens the actual chat where the work and the decision happened, outside the Hub." }));
+    close = openModal(box);
+  }
+  function showClosing() {
+    var close;
+    function pt(h, p) { return el("div", {}, el("h3", { text: h }), el("p", { text: p })); }
+    var box = el("div", { class: "dm-box", role: "dialog", "aria-modal": "true", "aria-label": "What this shows" },
+      el("div", { class: "dm-head" }, el("div", {}, el("h2", { text: "What this shows" }), el("p", { text: "The data is invented. The way of working is mine." }))),
+      el("div", { class: "dm-body" },
+        pt("Systems thinking", "One cause sat behind four defects across three products, so I fixed the system and not the symptom. Capture happens inside the work, and the logging skill reuses existing root-cause wording, so the records are consistent enough to expose patterns like this."),
+        pt("Strategic product planning", "Options were weighed and one chosen, with a success measure. Work is sequenced by what it unblocks, and what is not being built is written down with a condition for revisiting it."),
+        pt("A human decision point", "Claude drafts and logs. Only I move an item to Verify or Done.")),
+      el("div", { class: "dm-foot btnrow" },
+        el("button", { class: "btn primary", type: "button", text: "Explore on your own", onclick: function () { close(); } }),
+        el("button", { class: "btn", type: "button", text: "Replay tour", onclick: function () { close(); tourStart(); } })));
+    close = openModal(box);
   }
   function chatLink(e) {
     var a = e.target.closest && e.target.closest("a[href^='https://demo.invalid/chat/']");
@@ -1196,6 +1296,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   }
   document.addEventListener("click", chatLink); document.addEventListener("auxclick", chatLink);
   $("#resetBtn").addEventListener("click", resetDemo);
+  $("#replayBtn").addEventListener("click", tourStart);
   $("#newBtn").addEventListener("click", function () { openSheet(null); });
   $("#copyOpen").addEventListener("click", copyOpen);
   $("#productsBtn").addEventListener("click", openProducts);
@@ -1209,7 +1310,6 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   $("#fSort").addEventListener("change", function (e) { F.sort = e.target.value; renderAll(); });
   $("#fProduct").addEventListener("change", function (e) { var v = e.target.value; if (v === "__multi") return; F.products = v === "all" ? [] : [v]; renderAll(); });
 
-  renderTour();
   showApp();
 })();
 </script>
