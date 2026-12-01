@@ -191,6 +191,18 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 /* demo additions */
 .k-output{--k:var(--p3);--k-bg:var(--p3-bg)}
 .demobar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
+.in-box{width:min(620px,100%);padding:18px 20px 16px}
+.in-top{margin-bottom:10px}.in-kicker{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.in-cap{margin:0;font-size:16px;line-height:1.4;min-height:44px}
+.in-chat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:200px;max-height:min(330px,38vh);overflow:auto;display:grid;gap:8px;align-content:start;background:var(--surface)}
+.in-turn,.in-row{opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease}
+.in-turn.in-show,.in-row.in-show{opacity:1;transform:none}
+.in-hub{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.in-hub-h{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px}
+.in-empty{color:var(--ink-2);font-size:14px}
+.in-row{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.in-key{font:600 12px/1.6 var(--mono)}.in-meta{grid-column:2;color:var(--ink-2);font-size:12px}
+@media (prefers-reduced-motion:reduce){.in-turn,.in-row{transition:none}.tour-hole,.tour-tip{transition:none}}
 .demobtns{display:flex;gap:8px}
 .tour-block{position:fixed;inset:0;z-index:100}
 .tour-hole{transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease;position:fixed;z-index:101;border-radius:8px;box-shadow:0 0 0 9999px rgba(10,14,25,.62);outline:2px solid #fff;pointer-events:none}
@@ -1159,15 +1171,65 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 
   /* ---------- demo: spotlight tour, reset, mock chat transcripts ---------- */
   var CHAT = "https://demo.invalid/chat/", dmClose = null, tourIx = -1, tourUi = null;
+  /* ---------- opening: a short silent animation of how work gets into the Hub ---------- */
+  var introUi = null;
+  var INTRO_CSS_DONE = true;
+  function introEnd(thenTour) {
+    var u = introUi; if (!u) return;
+    u.timers.forEach(clearTimeout); document.removeEventListener("keydown", u.keys, true);
+    u.root.remove(); introUi = null;
+    if (thenTour) tourStart();
+  }
+  function introStart() {
+    if (introUi) return;
+    tourEnd(false); if (dmClose) dmClose();
+    try { sessionStorage.setItem("fb-demo-toured", "1"); } catch (e) {}
+    closeSheet();
+    var u = introUi = { timers: [] };
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    u.cap = el("p", { class: "in-cap", "aria-live": "polite" });
+    u.chat = el("div", { class: "in-chat" });
+    u.hub = el("div", { class: "in-hub" }, el("div", { class: "in-hub-h", text: "Feedback Hub queue" }), el("div", { class: "in-empty", text: "No new items yet" }));
+    u.skip = el("button", { class: "btn", type: "button", text: "Skip intro", onclick: function () { introEnd(true); } });
+    u.go = el("button", { class: "btn primary", type: "button", text: "Start the tour", hidden: true, onclick: function () { introEnd(true); } });
+    u.root = el("div", { class: "dm intro", id: "introView", role: "dialog", "aria-modal": "true", "aria-label": "How work gets into the Hub" },
+      el("div", { class: "dm-box in-box" },
+        el("div", { class: "in-top" }, el("div", { class: "in-kicker", text: "How work gets in" }), u.cap),
+        u.chat, u.hub,
+        el("div", { class: "dm-foot btnrow" }, u.go, u.skip)));
+    document.body.append(u.root);
+    u.keys = function (e) { if (e.key === "Escape") { e.stopImmediatePropagation(); introEnd(true); } };
+    document.addEventListener("keydown", u.keys, true);
+    function say(who, text) {
+      var row = el("div", { class: "turn in-turn " + (who === "You" ? "you" : "claude") }, el("b", { text: who }), el("div", { text: text }));
+      u.chat.append(row); u.chat.scrollTop = u.chat.scrollHeight;
+      requestAnimationFrame(function () { row.classList.add("in-show"); });
+    }
+    function addRow(key, title, meta, pri) {
+      var e0 = u.hub.querySelector(".in-empty"); if (e0) e0.remove();
+      var row = el("div", { class: "in-row" }, el("span", { class: "in-key", text: key }), el("span", { class: "in-title", text: title }), el("span", { class: "in-meta", text: meta + " · " + pri }));
+      u.hub.append(row); requestAnimationFrame(function () { row.classList.add("in-show"); });
+    }
+    var beats = [
+      [0, function () { u.cap.textContent = "You are mid-task in a chat, working on something else."; say("You", "Let's outline the Feedback Hub case study."); say("Claude", "Draft outline: the problem, how it works, the decisions, what is next."); }],
+      [4500, function () { u.cap.textContent = "A side thought comes up. Claude holds it so the work keeps its focus."; say("You", "Oh, the contact link opens a blank mail window. Also, each case study needs a two-minute demo."); say("Claude", "Noted. I will hold both so we stay on the outline."); }],
+      [9500, function () { u.cap.textContent = "At a natural pause, Claude asks. You confirm."; say("Claude", "Good place to pause. Two things came up for Portfolio Site. Log both?"); say("You", "Yes. Make the demo P1."); }],
+      [14000, function () { u.cap.textContent = "They land in the Hub. No tab switch, no form."; say("Claude", "Logged DEF-014 and REQ-004. Back to the outline."); addRow("DEF-014", "Contact link opens a blank mail window on desktop", "Portfolio Site", "P2"); addRow("REQ-004", "Two-minute guided demo for each case study", "Portfolio Site", "P1"); }],
+      [17500, function () { u.go.hidden = false; u.skip.hidden = true; u.go.focus(); }]
+    ];
+    if (reduce) { beats.forEach(function (b) { b[1](); }); } else beats.forEach(function (b) { u.timers.push(setTimeout(b[1], b[0])); });
+    if (!reduce) u.skip.focus(); 
+  }
+
   function showApp() {
     $("#appView").hidden = false; renderAll();
     load().then(function () {
       var seen = false; try { seen = sessionStorage.getItem("fb-demo-toured") === "1"; } catch (e) {}
-      if (!seen) setTimeout(tourStart, 350);
+      if (!seen) setTimeout(introStart, 350);
     });
   }
   function resetDemo() {
-    tourEnd(false);
+    introEnd(false); tourEnd(false);
     try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
     db = null; F.products = []; F.type = "all"; F.statuses = OPEN_IDS.slice(); F.platform = "all"; F.q = ""; $("#fq").value = "";
     closeSheet(); setTab("queue"); load().then(function () { toast("Demo reset to its starting data."); });
@@ -1296,7 +1358,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
         pt("A human decision point", "Claude drafts and logs. Only I move an item to Verify or Done.")),
       el("div", { class: "dm-foot btnrow" },
         el("button", { class: "btn primary", type: "button", text: "Explore on your own", onclick: function () { close(); } }),
-        el("button", { class: "btn", type: "button", text: "Replay tour", onclick: function () { close(); tourStart(); } })));
+        el("button", { class: "btn", type: "button", text: "Replay intro and tour", onclick: function () { close(); introStart(); } })));
     close = openModal(box);
   }
   function chatLink(e) {
@@ -1306,7 +1368,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   }
   document.addEventListener("click", chatLink); document.addEventListener("auxclick", chatLink);
   $("#resetBtn").addEventListener("click", resetDemo);
-  $("#replayBtn").addEventListener("click", tourStart);
+  $("#replayBtn").addEventListener("click", introStart);
   $("#newBtn").addEventListener("click", function () { openSheet(null); });
   $("#copyOpen").addEventListener("click", copyOpen);
   $("#productsBtn").addEventListener("click", openProducts);
