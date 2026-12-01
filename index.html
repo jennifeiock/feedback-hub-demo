@@ -193,8 +193,8 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .demobar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
 .demobtns{display:flex;gap:8px}
 .tour-block{position:fixed;inset:0;z-index:100}
-.tour-hole{position:fixed;z-index:101;border-radius:8px;box-shadow:0 0 0 9999px rgba(10,14,25,.62);outline:2px solid #fff;pointer-events:none}
-.tour-tip{position:fixed;z-index:102;width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tour-hole{transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease;position:fixed;z-index:101;border-radius:8px;box-shadow:0 0 0 9999px rgba(10,14,25,.62);outline:2px solid #fff;pointer-events:none}
+.tour-tip{transition:opacity .2s ease,left .25s ease,top .25s ease;position:fixed;z-index:102;width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .tour-n{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
 .tour-t{margin:0 0 12px;font-size:15px;line-height:1.45}
 .tour-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1180,18 +1180,18 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
       setup: function () { closeSheet(); trendKind = "defect"; setTab("trends"); },
       target: function () { var h = byText("#trendsView .card h3", "Shared root causes"); return h && h.closest(".card"); } },
     { text: "Ideas and bugs surface mid-task. This chat held two and logged both at a pause, so the work never lost focus.",
-      setup: function () { closeSheet(); setTab("queue"); openSheet("i-r04"); },
+      sheet: true, setup: function () { setTab("queue"); openSheet("i-r04"); },
       target: function () { return document.querySelector(".sheet a.linkbtn:not([hidden])"); },
       action: { label: "Read the chat", fn: function () { showChat(CHAT + "portfolio-outline"); } } },
-    { text: "The fourth recurrence. Claude diagnosed; I decided to fix the cause, not patch one screen again. The note records what was ruled out.",
-      setup: function () { closeSheet(); openSheet("i-d12"); }, target: notesBox,
+    { text: "The fourth recurrence. I chose to fix the cause, not patch one screen. The three earlier defects are linked in Related items, above the notes.",
+      sheet: true, setup: function () { openSheet("i-d12"); }, target: notesBox,
       action: { label: "Read the chat", fn: function () { showChat(CHAT + "def-012"); } } },
     { text: "The pattern became a planned action: options weighed, one chosen, a success measure set, and a condition for revisiting it.",
-      setup: function () { closeSheet(); openSheet("i-r07"); }, target: notesBox },
+      sheet: true, setup: function () { openSheet("i-r07"); }, target: notesBox },
     { text: "Work is planned in passes: quick fixes first, shared causes together, bigger changes later. REQ-002 waits on REQ-007.",
-      setup: function () { closeSheet(); openSheet("i-r02"); }, target: notesBox },
+      sheet: true, setup: function () { openSheet("i-r02"); }, target: notesBox },
     { text: "What is not being built matters too. This was declined with a reason and a condition for revisiting it.",
-      setup: function () { closeSheet(); openSheet("i-r09"); }, target: notesBox }
+      sheet: true, setup: function () { openSheet("i-r09"); }, target: notesBox }
   ];
 
   function tourStart() {
@@ -1215,12 +1215,15 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   function tourShow() {
     var s = TOUR[tourIx], u = tourUi;
     s.setup();
+    var sh = s.sheet ? document.querySelector(".sheet") : null;
+    if (sh) { sh.style.transition = "none"; sh.style.opacity = "0"; }
+    u.tip.style.opacity = "0";
     u.n.textContent = "Step " + (tourIx + 1) + " of " + TOUR.length;
     u.t.textContent = s.text;
     u.back.disabled = tourIx === 0;
     u.next.textContent = tourIx === TOUR.length - 1 ? "Finish" : "Next";
     if (s.action) { u.act.hidden = false; u.act.textContent = s.action.label; u.act.onclick = s.action.fn; } else u.act.hidden = true;
-    setTimeout(function () { if (tourUi !== u) return; tourPlace(true); u.next.focus(); }, 140);
+    setTimeout(function () { if (tourUi !== u) return; tourPlace(true); if (sh) { sh.style.transition = "opacity .2s"; sh.style.opacity = "1"; } u.tip.style.opacity = "1"; u.next.focus({ preventScroll: true }); }, 140);
   }
   function tourGo(d) {
     var n = tourIx + d;
