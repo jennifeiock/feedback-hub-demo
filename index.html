@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Feedback Hub (demo)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311141b'/%3E%3Cpath d='M20 14v38' stroke='%23fbbf24' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M23 16h26l-7 10 7 10H23z' fill='%23fbbf24'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg:#F3F4F7; --surface:#FFFFFF; --surface-2:#E9ECF1; --ink:#1A2030; --ink-2:#566074; --line:#D8DCE5;
+  --accent:#2F4BC0; --accent-ink:#FFFFFF; --accent-soft:#E4E9FB;
+  --p1:#B4281D; --p1-bg:#FBE6E3; --p2:#96580A; --p2-bg:#FFEFD0; --p3:#285A9C; --p3-bg:#E3ECF8; --p4:#566074; --p4-bg:#E9ECF1;
+  --ok:#24703F; --ok-bg:#DFF1E6;
+  --font: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono: ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#12151C; --surface:#1A1F29; --surface-2:#242B38; --ink:#E8EBF2; --ink-2:#9AA3B5; --line:#2D3544;
+  --accent:#8FA3FF; --accent-ink:#0F1530; --accent-soft:#212A4A;
+  --p1:#FF9086; --p1-bg:#3C1E1C; --p2:#F2B65E; --p2-bg:#3A2C11; --p3:#92B9F4; --p3-bg:#1C2C46; --p4:#9AA3B5; --p4-bg:#242B38;
+  --ok:#74D29C; --ok-bg:#173325; color-scheme:dark; } }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);padding:20px 16px 56px}
+.wrap{max-width:1140px;margin-inline:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+h1{font-size:26px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.sub{color:var(--ink-2);margin:4px 0 0}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500;min-height:38px}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--p1)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;font-weight:500}
+.linkbtn:hover{text-decoration:underline}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{border:0;background:none;padding:9px 14px;cursor:pointer;font-weight:600;color:var(--ink-2);border-bottom:2px solid transparent;margin-bottom:-1px;min-height:40px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+
+.login{max-width:380px;margin:12vh auto 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.login h1{font-size:22px}
+
+.stats{display:flex;flex-wrap:wrap;border-block:1px solid var(--line);margin-bottom:18px}
+.stat{flex:1 1 140px;padding:12px 16px 12px 0;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat+.stat{padding-left:16px;border-left:1px solid var(--line)}
+.stat b{font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--ink-2);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.stat.hot b{color:var(--p1)}
+
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.rail{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+.rail h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin:0 0 4px;font-weight:600}
+.rail ul{list-style:none;margin:0;padding:0}
+.pbtn{width:100%;display:flex;justify-content:space-between;gap:8px;text-align:left;background:none;border:0;border-radius:6px;padding:6px 8px;cursor:pointer}
+.pbtn:hover{background:var(--surface-2)}
+.pbtn[aria-pressed=true]{background:var(--accent-soft);font-weight:600}
+.pbtn .n{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.toolbar input,.toolbar select{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 10px;min-height:38px}
+.toolbar input[type=search]{flex:1 1 200px;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;min-height:36px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.only-narrow{display:none}
+/* REQ-038: multi-select filters */
+.chips{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;cursor:pointer;min-height:34px;font-weight:500;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{background:var(--surface-2)}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.chip.st[aria-pressed=true]::before{content:"\2713"}
+.chip .n{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.chip.quick{font-weight:600}
+.chip-sep{width:1px;align-self:stretch;background:var(--line);margin:2px 4px}
+.chips-lbl{font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em;margin-right:2px}
+.prow{display:flex;align-items:center}
+.prow input[type=checkbox]{flex:none;width:18px;height:18px;margin:0 4px 0 8px;accent-color:var(--accent);cursor:pointer}
+.prow .pbtn{flex:1;min-width:0;padding-left:6px}
+.pspace{flex:none;width:30px}
+
+.list{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.item{width:100%;display:grid;grid-template-columns:74px minmax(0,1fr) 84px 108px 40px;grid-template-areas:"key main pri st age";gap:4px 12px;align-items:center;padding:11px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.item:first-child{border-top:0}
+.item:hover{background:var(--surface-2)}
+.key{grid-area:key;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.main{grid-area:main;min-width:0}
+.ttl{font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--ink-2);font-size:12px;overflow-wrap:anywhere}
+.pri{grid-area:pri}.st{grid-area:st}
+.age{grid-area:age;font-family:var(--mono);font-size:12px;color:var(--ink-2);text-align:right}
+.item.closed .ttl{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.P1{background:var(--p1-bg);color:var(--p1)}.pill.P2{background:var(--p2-bg);color:var(--p2)}
+.pill.P3{background:var(--p3-bg);color:var(--p3)}.pill.P4{background:var(--p4-bg);color:var(--p4)}
+.pill.s{background:var(--surface-2);font-weight:500}
+.pill.s::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ink-2)}
+.pill.s.in_progress::before{background:var(--p2)}.pill.s.verify::before{background:var(--accent)}
+.pill.s.done::before{background:var(--ok)}.pill.s.new::before{background:var(--p3)}
+.empty{padding:40px 20px;text-align:center;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty h3{font-size:18px;color:var(--ink);margin:0}.empty p{margin:0;max-width:48ch}
+
+.scrim{position:fixed;inset:0;background:rgba(10,14,24,.5);display:flex;justify-content:flex-end;z-index:20}
+.sheet{background:var(--surface);width:min(580px,100%);height:100%;overflow:hidden;padding:0;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.sheet-head{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 22px 12px;border-bottom:1px solid var(--line)}
+.sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 22px;display:flex;flex-direction:column;gap:14px}
+.sheet-foot{flex:none;padding:10px 22px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.sheet-foot .err{min-height:0}
+.xbtn{flex:none;min-width:38px;padding:7px 10px;font-size:16px;line-height:1}
+.discard{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--p2-bg);color:var(--p2);border-radius:6px;padding:8px 12px;font-weight:600}
+.discard .btn{font-weight:500;color:var(--ink)}
+.discard .btn.danger{color:var(--p1)}
+.sheet h2{font-size:20px;margin:0}
+.keyline{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 10px;width:100%}
+.field textarea{min-height:76px;resize:vertical}
+.hint{color:var(--ink-2);font-size:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spacer{flex:1}
+.err{color:var(--p1);font-size:13px;min-height:18px}
+.recbox{background:var(--surface-2);border-radius:6px;padding:9px 12px;font-size:13px;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:6px;z-index:40;font-weight:500;max-width:calc(100% - 32px)}
+
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.xs{padding:6px 9px;min-height:34px}
+.banner{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--p2-bg);color:var(--p2);border-radius:6px;padding:9px 12px;margin-bottom:14px;font-size:13px;font-weight:600}
+.banner .btn{font-weight:500;color:var(--ink)}
+.links{display:flex;flex-direction:column;gap:8px}
+.linkrow{display:grid;grid-template-columns:minmax(90px,34%) minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.linkrow input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+.linkrow a{font-size:12px;white-space:nowrap}
+.sheet-body h3{margin:6px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+.sheet-body h3.kindhead{display:flex;align-items:center;gap:8px;margin:14px 0 0;padding-bottom:6px;border-bottom:2px solid var(--k);color:var(--ink)}
+.sheet-body h3.kindhead:first-of-type{margin-top:4px}
+.kindhead .n{font-weight:500;color:var(--ink-2);letter-spacing:0;text-transform:none}
+.k-app{--k:var(--accent);--k-bg:var(--accent-soft)}.k-skill{--k:var(--ok);--k-bg:var(--ok-bg)}.k-instructions{--k:var(--p2);--k-bg:var(--p2-bg)}
+.pcard{background:var(--surface-2);border:1px solid var(--line);border-left:5px solid var(--k);border-radius:8px;padding:12px 14px;display:grid;gap:12px}
+.pcard.edited{border-color:var(--k);box-shadow:0 0 0 1px var(--k)}
+.pcard-head{display:flex;align-items:center;gap:12px;min-width:0}
+.pcard-av{flex:none;width:38px;height:38px;border-radius:9px;background:var(--k-bg);color:var(--k);display:grid;place-items:center;font-weight:700;font-size:17px}
+.pcard-title{min-width:0;flex:1}
+.pcard-title b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--ink-2)}
+.pcard-kind{background:var(--k-bg);color:var(--k);border-radius:999px;padding:1px 8px;font-weight:600}
+.pcard-flag{flex:none;font-size:12px;font-weight:600;color:var(--k)}
+.pcard-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+@media (max-width:560px){.pcard-fields{grid-template-columns:minmax(0,1fr)}}
+
+.notelinks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+/* related items */
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+.relchip{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;overflow:hidden}
+.relchip button{border:0;background:none;cursor:pointer;padding:4px 10px;min-height:32px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+.relchip button:hover{background:var(--accent-soft)}
+.relchip .rm{border-left:1px solid var(--line);color:var(--ink-2);padding:4px 9px}
+.relchip .k{font-family:var(--mono);font-size:12px;color:var(--ink-2);margin-right:6px}
+.relchip.in{background:transparent;border-style:dashed}
+.relchip.closed button{color:var(--ink-2)}
+/* trends */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px}.card .hint{margin:0 0 12px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.brow{display:grid;grid-template-columns:minmax(80px,38%) 1fr 32px;gap:8px;align-items:center;font-size:13px}
+.brow .nm{overflow-wrap:anywhere}
+.track{height:12px;background:var(--surface-2);border-radius:3px;display:flex;overflow:hidden}
+.seg-open{background:var(--accent)}.seg-closed{background:var(--ok);opacity:.7}
+.brow .v{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink-2)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);margin-bottom:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.weeks{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line)}
+.wk{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;min-width:0}
+.wk div{width:40%;min-height:1px;border-radius:2px 2px 0 0}
+.wkl{display:flex;gap:6px;margin-top:4px;font-size:10px;color:var(--ink-2);font-family:var(--mono)}
+.wkl span{flex:1;text-align:center;overflow:hidden}
+.cluster{border-top:1px solid var(--line);padding:10px 0}.cluster:first-of-type{border-top:0}
+.cluster b{display:block}.cluster ul{margin:4px 0 0;padding-left:18px;color:var(--ink-2);font-size:13px}
+
+@media (max-width:800px){
+  .layout{grid-template-columns:minmax(0,1fr)}.rail{display:none}.only-narrow{display:inline-block}
+  .item{grid-template-columns:auto auto auto 1fr;grid-template-areas:"key pri st age" "main main main main"}
+  .sheet{border-left:0}.sheet-head,.sheet-body,.sheet-foot{padding-inline:16px}h1{font-size:22px}.linkrow{grid-template-columns:minmax(0,1fr) auto auto}.linkrow .lbl{grid-column:1/-1}
+  .stats{display:grid;grid-template-columns:1fr 1fr}.stat,.stat+.stat{padding:12px 8px 12px 0;border-left:0}
+}
+
+/* demo additions */
+.k-output{--k:var(--p3);--k-bg:var(--p3-bg)}
+.demobar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
+.demobtns{display:flex;gap:8px}
+.tour-block{position:fixed;inset:0;z-index:100}
+.tour-hole{position:fixed;z-index:101;border-radius:8px;box-shadow:0 0 0 9999px rgba(10,14,25,.62);outline:2px solid #fff;pointer-events:none}
+.tour-tip{position:fixed;z-index:102;width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tour-n{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.tour-t{margin:0 0 12px;font-size:15px;line-height:1.45}
+.tour-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour-btns .skip{margin-left:auto;background:none;border:0;color:var(--ink-2);text-decoration:underline;cursor:pointer;padding:6px}
+.dm-body h3{margin:0 0 2px;font-size:14px}.dm-body p{margin:0;color:var(--ink-2)}
+.dm-foot.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:700px){.tour-tip{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}}
+.dm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:200}
+.dm-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;max-width:640px;width:100%;max-height:86vh;display:flex;flex-direction:column}
+.dm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dm-head h2{margin:0;font-size:16px}.dm-head p{margin:2px 0 0;color:var(--ink-2);font-size:12px}
+.dm-body{overflow:auto;padding:14px 16px;display:grid;gap:10px}
+.turn{border-radius:8px;padding:8px 12px;max-width:92%}
+.turn b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin-bottom:2px}
+.turn.you{background:var(--surface-2);justify-self:end}.turn.claude{background:var(--accent-soft);justify-self:start}
+.dm-foot{padding:10px 16px;border-top:1px solid var(--line);color:var(--ink-2);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="appView" hidden>
+  <div class="demobar" id="demoBar" role="note">
+    <span><b>Demo.</b> Every product and item here is invented. Changes stay in this browser tab only.</span>
+    <span class="demobtns"><button class="btn xs" id="replayBtn" type="button">Replay tour</button> <button class="btn xs" id="resetBtn" type="button">Reset demo</button></span>
+  </div>
+  <header class="top">
+    <div>
+      <h1>Feedback Hub</h1>
+      <p class="sub">Defects and feature requests for every app, skill, instruction set and output.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="productsBtn" type="button">Products</button>
+      <button class="btn" id="copyOpen" type="button">Copy open items</button>
+      <button class="btn" id="exportCsv" type="button">Export shown</button>
+      <button class="btn" id="exportAll" type="button">Export all</button>
+      <button class="btn primary" id="newBtn" type="button">New item</button>
+    </div>
+  </header>
+
+  <div id="schemaBanner" class="banner" hidden></div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabQueue" aria-selected="true" type="button">Queue</button>
+    <button role="tab" id="tabTrends" aria-selected="false" type="button">Trends</button>
+  </div>
+
+  <div id="queueView">
+    <section class="stats" id="stats" aria-label="Summary"></section>
+    <div class="layout">
+      <aside class="rail" id="rail" aria-label="Products"></aside>
+      <main>
+        <div class="toolbar">
+          <input type="search" id="fq" placeholder="Search titles, notes, root causes" aria-label="Search">
+          <select id="fProduct" class="only-narrow" aria-label="Product"></select>
+          <a class="btn" id="openProd" target="_blank" rel="noopener noreferrer" hidden></a>
+          <div class="seg" id="fType" role="group" aria-label="Type">
+            <button type="button" data-v="all" aria-pressed="true">All</button>
+            <button type="button" data-v="defect" aria-pressed="false">Defects</button>
+            <button type="button" data-v="feature" aria-pressed="false">Requests</button>
+          </div>
+          <select id="fPlatform" aria-label="Platform"></select>
+          <select id="fSort" aria-label="Sort">
+            <option value="priority">Sort: priority</option>
+            <option value="newest">Sort: newest</option>
+            <option value="updated">Sort: recently updated</option>
+          </select>
+          <div class="chips" id="fStatus" role="group" aria-label="Status"></div>
+          <div class="chips" id="fBriefs" role="group" aria-label="Copy a brief for one product" hidden></div>
+        </div>
+        <div class="list" id="list" aria-live="polite"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="trendsView" hidden></div>
+</section>
+</div>
+<div id="overlay"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="seed.js"></script>
+<script>
+(function () {
+  "use strict";
+    var STATUS = [
+    { id: "new", label: "New", open: true }, { id: "triaged", label: "Triaged", open: true },
+    { id: "in_progress", label: "In progress", open: true }, { id: "verify", label: "Verify fix", open: true },
+    { id: "done", label: "Done", open: false }, { id: "wontfix", label: "Won't fix", open: false },
+    { id: "converted", label: "Converted", open: false } // set when an item is converted to the other type; needs the status_check database change
+  ];
+  var PRI = [{ id: "P1", label: "P1 Now" }, { id: "P2", label: "P2 Next" }, { id: "P3", label: "P3 Later" }, { id: "P4", label: "P4 Someday" }];
+  var SEV = [{ id: "blocks", label: "Blocks my work" }, { id: "wrong", label: "Wrong output" }, { id: "annoying", label: "Annoying" }, { id: "cosmetic", label: "Cosmetic" }];
+  // The item sheet offers "Not set" for impact: a defect created by Convert has no impact yet, and you review impact yourself.
+  var SEV_OPTS = [{ id: "", label: "Not set" }].concat(SEV);
+  var CAT = [{ id: "", label: "Not set" }, { id: "ui", label: "UI" }, { id: "data", label: "Data" }, { id: "logic", label: "Logic" },
+    { id: "missing-feature", label: "Missing feature" }, { id: "performance", label: "Performance" }, { id: "content", label: "Content" }, { id: "other", label: "Other" }];
+  var KINDS = [{ id: "app", label: "Apps and tools" }, { id: "skill", label: "Skills" }, { id: "instructions", label: "Project instructions" }, { id: "output", label: "Outputs and artifacts" }];
+  var PLATFORM = [{ id: "", label: "Not set" }, { id: "desktop", label: "Desktop" }, { id: "mobile", label: "Mobile" }, { id: "both", label: "Both" }, { id: "na", label: "N/A" }];
+  // One-time database step for Pass 2. The page keeps working without it and hides the new fields until it has been run.
+  var SCHEMA_SQL = [
+    "alter table fb_items add column if not exists links jsonb not null default '[]'::jsonb;",
+    "alter table fb_items add column if not exists platform text;",
+    "alter table fb_items add column if not exists related_ids jsonb not null default '[]'::jsonb;",
+    "alter table fb_products add column if not exists base_url text;"
+  ].join("\n");
+  // Only needed if saving a product edit is refused (row-level security has no update rule for your login).
+  var PERM_SQL = [
+    'drop policy if exists "fb_products update (signed in)" on fb_products;',
+    'create policy "fb_products update (signed in)" on fb_products for update to authenticated using (true) with check (true);'
+  ].join("\n");
+
+  var items = [], products = [], loaded = false, loadErr = "";
+  // REQ-038: products and statuses are lists. An empty products list means all products; an empty statuses list means all statuses.
+  var OPEN_IDS = STATUS.filter(function (s) { return s.open; }).map(function (s) { return s.id; });
+  var CLOSED_IDS = STATUS.filter(function (s) { return !s.open; }).map(function (s) { return s.id; });
+  var F = { products: [], type: "all", statuses: OPEN_IDS.slice(), platform: "all", q: "", sort: "priority" };
+  var tab = "queue", lastFocus = null;
+
+  function $(s) { return document.querySelector(s); }
+  function el(tag, props) {
+    var n = document.createElement(tag);
+    props = props || {};
+    Object.keys(props).forEach(function (k) {
+      var v = props[k];
+      if (v == null || v === false) return;
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+      else if (k.indexOf("on") === 0) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+    });
+    for (var i = 2; i < arguments.length; i++) [].concat(arguments[i]).forEach(function (c) { if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(c)); });
+    return n;
+  }
+  function pad(n) { return String(n).padStart(3, "0"); }
+  function keyOf(it) { return (it.type === "defect" ? "DEF-" : "REQ-") + pad(it.seq || 0); }
+  function ts(s) { return s ? new Date(s).getTime() : 0; }
+  function prodBy(slug) { return products.filter(function (p) { return p.slug === slug; })[0]; }
+  function pname(slug) { var p = prodBy(slug); return p ? p.name : slug; }
+  function stOf(id) { return STATUS.filter(function (s) { return s.id === id; })[0] || STATUS[0]; }
+  function isOpen(it) { return stOf(it.status).open; }
+  function pr(p) { return { P1: 1, P2: 2, P3: 3, P4: 4 }[p] || 5; }
+  // Only defects carry a root cause. A value already stored on a feature request stays in the database but is not shown or used.
+  function rcOf(it) { return it.type === "defect" && it.root_cause != null ? String(it.root_cause).trim() : ""; }
+  function sr(s) { return { blocks: 1, wrong: 2, annoying: 3, cosmetic: 4 }[s] || 5; }
+  function ageStr(t) {
+    if (!t) return ""; var d = Math.floor((Date.now() - ts(t)) / 864e5);
+    return d < 1 ? "today" : d < 14 ? d + "d" : d < 60 ? Math.floor(d / 7) + "w" : Math.floor(d / 30) + "mo";
+  }
+  function fmtDate(t) { if (!t) return ""; var d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function toast(msg) { var t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, 2800); }
+  function copyText(text, ok) {
+    function fb() { var ta = el("textarea", { style: "position:fixed;left:-9999px" }); ta.value = text; document.body.append(ta); ta.select(); var r = false; try { r = document.execCommand("copy"); } catch (e) {} ta.remove(); toast(r ? ok : "Copy was blocked. Select and copy by hand."); }
+    try { navigator.clipboard.writeText(text).then(function () { toast(ok); }, fb); } catch (e) { fb(); }
+  }
+  function nz(v) { v = (v == null ? "" : String(v)).trim(); return v === "" ? null : v; }
+  function platLabel(id) { return id ? ((PLATFORM.filter(function (p) { return p.id === id; })[0] || {}).label || id) : ""; }
+  function isHttp(u) { return /^https?:\/\/\S+$/i.test(u || ""); }
+  function autoLabel(u) {
+    try {
+      var h = new URL(u).hostname.replace(/^www\./, "");
+      if (/(^|\.)claude\.ai$/.test(h)) return "Claude chat";
+      if (/(^|\.)(drive|docs)\.google\.com$/.test(h)) return "Google Drive";
+      if (/(^|\.)notion\.(so|site)$/.test(h)) return "Notion";
+      return h;
+    } catch (e) { return "Link"; }
+  }
+  function linksOf(it) { return Array.isArray(it && it.links) ? it.links.filter(function (l) { return l && l.url; }) : []; }
+  function linkLines(it) { return linksOf(it).map(function (l) { return (l.label || autoLabel(l.url)) + ": " + l.url; }); }
+  // Related items: the link is stored on one item (related_ids). Links from other items are found when reading, so the two sides can never disagree.
+  function itemById(id) { return items.filter(function (i) { return i.id === id; })[0]; }
+  function relIdsOf(it) { return Array.isArray(it && it.related_ids) ? it.related_ids : []; }
+  function relRevMap() { var m = {}; items.forEach(function (x) { relIdsOf(x).forEach(function (rid) { (m[rid] = m[rid] || []).push(x.id); }); }); return m; }
+  function relatedIn(it) { return (relRevMap()[it.id] || []).map(itemById).filter(Boolean); }
+  function relatedAll(it, rev) {
+    rev = rev || relRevMap();
+    var seen = {};
+    return relIdsOf(it).concat(rev[it.id] || []).filter(function (id) { if (seen[id] || id === it.id) return false; seen[id] = true; return true; }).map(itemById).filter(Boolean);
+  }
+  function relText(it) { return relatedAll(it).map(function (i) { return keyOf(i) + " " + i.title + " (" + stOf(i.status).label + ")"; }).join("; "); }
+  // Which Pass 2 columns exist yet. Detected from loaded rows (select=* returns every column), so no setup flag is needed.
+  function schema() {
+    return {
+      links: !items.length || items.some(function (i) { return "links" in i; }),
+      platform: !items.length || items.some(function (i) { return "platform" in i; }),
+      related: !items.length || items.some(function (i) { return "related_ids" in i; }),
+      baseUrl: !products.length || products.some(function (p) { return "base_url" in p; })
+    };
+  }
+  function renderBanner() {
+    var b = $("#schemaBanner"), sc = schema(), miss = [];
+    if (loaded && !loadErr) { if (!sc.links) miss.push("links"); if (!sc.platform) miss.push("platform"); if (!sc.related) miss.push("related items"); if (!sc.baseUrl) miss.push("product addresses"); }
+    if (!miss.length) { b.hidden = true; return; }
+    b.textContent = ""; b.hidden = false;
+    b.append(el("span", { text: "One-time database step needed for " + miss.join(", ") + ". Run the SQL in Supabase, then reload this page." }),
+      el("button", { class: "btn xs", type: "button", text: "Copy SQL", onclick: function () { copyText(SCHEMA_SQL, "SQL copied. Paste it into the Supabase SQL editor and run it."); } }));
+  }
+
+  /* ---------- session + api ---------- */
+  /* ---------- demo data store (replaces the live database) ---------- */
+  // The real Hub talks to a hosted database through api(). In this demo, api() answers from seed.js and keeps
+  // changes in this browser tab only (sessionStorage). Same call shapes, so every screen runs unchanged.
+  var STORE_KEY = "fb-demo-v1", db = null;
+  function seedDb() { var s = window.FB_SEED || { products: [], items: [] }; return JSON.parse(JSON.stringify({ products: s.products, items: s.items })); }
+  function dbGet() {
+    if (db) return db;
+    try { var raw = sessionStorage.getItem(STORE_KEY); if (raw) { db = JSON.parse(raw); return db; } } catch (e) {}
+    db = seedDb(); return db;
+  }
+  function dbPut() { try { sessionStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {} }
+  function pick(q, name) { var m = new RegExp("(?:^|&)" + name + "=eq\\.([^&]+)").exec(q || ""); return m ? decodeURIComponent(m[1]) : null; }
+  function uid() { return "i-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function stamp(row) {
+    var closed = CLOSED_IDS.indexOf(row.status) >= 0;
+    if (closed && !row.closed_at) row.closed_at = new Date().toISOString();
+    if (!closed) row.closed_at = null;
+    row.updated_at = new Date().toISOString();
+  }
+  function handle(path, o) {
+    var d = dbGet(), m = (o.method || "GET").toUpperCase(), parts = path.split("?"), table = parts[0], q = parts[1] || "";
+    if (table === "fb_products") {
+      if (m === "GET") return d.products.filter(function (p) { return !p.archived; }).sort(function (a, b) { return a.sort_order - b.sort_order; });
+      if (m === "PATCH") { var p = d.products.filter(function (x) { return x.slug === pick(q, "slug"); })[0]; if (!p) return []; Object.keys(o.body || {}).forEach(function (k) { p[k] = o.body[k]; }); dbPut(); return [p]; }
+    }
+    if (table === "fb_items") {
+      if (m === "GET") return d.items.slice().sort(function (a, b) { return ts(b.created_at) - ts(a.created_at); });
+      if (m === "PATCH") {
+        var row = d.items.filter(function (x) { return x.id === pick(q, "id"); })[0]; if (!row) return [];
+        Object.keys(o.body || {}).forEach(function (k) { row[k] = o.body[k]; }); stamp(row); dbPut(); return [row];
+      }
+      if (m === "POST") {
+        var b = o.body || {}, seq = d.items.filter(function (x) { return x.type === b.type; }).reduce(function (mx, x) { return Math.max(mx, x.seq || 0); }, 0) + 1;
+        var nr = { id: uid(), seq: seq, detail: null, steps: null, expected: null, severity: null, category: null, root_cause: null, notes: null, links: [], platform: "na", related_ids: [],
+          closed_at: null, record_id: null, record_label: null, record_type: null, created_at: new Date().toISOString() };
+        Object.keys(b).forEach(function (k) { nr[k] = b[k]; }); stamp(nr); d.items.push(nr); dbPut(); return [nr];
+      }
+      if (m === "DELETE") { d.items = d.items.filter(function (x) { return x.id !== pick(q, "id"); }); dbPut(); return null; }
+    }
+    throw new Error("Not available in this demo.");
+  }
+  function api(path, opts) {
+    return new Promise(function (resolve, reject) { setTimeout(function () { try { resolve(handle(path, opts || {})); } catch (e) { reject(e); } }, 60); });
+  }
+
+  /* ---------- data ---------- */
+  function load() {
+    loadErr = "";
+    return Promise.all([api("fb_products?select=*&archived=eq.false&order=sort_order"), api("fb_items?select=*&order=created_at.desc&limit=2000")])
+      .then(function (r) { products = r[0] || []; items = r[1] || []; loaded = true; renderAll(); },
+        function (e) { loadErr = e.message; loaded = true; renderAll(); });
+  }
+
+  /* ---------- derived ---------- */
+  function visible() {
+    var q = F.q.trim().toLowerCase();
+    return items.filter(function (it) {
+      if (F.products.length && F.products.indexOf(it.product_slug) < 0) return false;
+      if (F.type !== "all" && it.type !== F.type) return false;
+      if (F.platform === "unset" ? !!it.platform : F.platform !== "all" && it.platform !== F.platform) return false;
+      if (F.statuses.length && F.statuses.indexOf(it.status) < 0) return false;
+      if (q && (keyOf(it) + " " + it.title + " " + (it.detail || "") + " " + (it.notes || "") + " " + rcOf(it) + " " + (it.record_label || "")).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) {
+      if (F.sort === "newest") return ts(b.created_at) - ts(a.created_at);
+      if (F.sort === "updated") return ts(b.updated_at) - ts(a.updated_at);
+      return (isOpen(b) - isOpen(a)) || (pr(a.priority) - pr(b.priority)) || (sr(a.severity) - sr(b.severity)) || (ts(a.created_at) - ts(b.created_at));
+    });
+  }
+  function sameSet(a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); }
+  function toggleIn(arr, v) { var i = arr.indexOf(v); return i < 0 ? arr.concat([v]) : arr.filter(function (x) { return x !== v; }); }
+  function statusDesc() {
+    if (!F.statuses.length || F.statuses.length === STATUS.length) return "all statuses";
+    if (sameSet(F.statuses, OPEN_IDS)) return "open";
+    if (sameSet(F.statuses, CLOSED_IDS)) return "closed";
+    return STATUS.filter(function (s) { return F.statuses.indexOf(s.id) >= 0; }).map(function (s) { return s.label; }).join(" + ");
+  }
+  function openCount(slug) { return items.filter(function (i) { return isOpen(i) && (slug === "all" || i.product_slug === slug); }).length; }
+
+  /* ---------- queue render ---------- */
+  function renderStats() {
+    var open = items.filter(isOpen);
+    var data = [["P1 open", open.filter(function (i) { return i.priority === "P1"; }).length, true],
+      ["Open defects", open.filter(function (i) { return i.type === "defect"; }).length],
+      ["Open requests", open.filter(function (i) { return i.type === "feature"; }).length],
+      ["Waiting on you to verify", open.filter(function (i) { return i.status === "verify"; }).length]];
+    var box = $("#stats"); box.textContent = "";
+    data.forEach(function (d) { box.append(el("div", { class: "stat" + (d[2] && d[1] > 0 ? " hot" : "") }, el("b", { text: String(d[1]) }), el("span", { text: d[0] }))); });
+  }
+  function renderRail() {
+    var rail = $("#rail"); rail.textContent = "";
+    // Click a name to show only that product. Tick the box to add or remove it from a combined selection.
+    function pb(slug, name, n) {
+      var on = F.products.indexOf(slug) >= 0;
+      return el("li", { class: "prow" },
+        el("input", { type: "checkbox", checked: on, "aria-label": "Include " + name, onchange: function () { F.products = toggleIn(F.products, slug); renderAll(); } }),
+        el("button", { class: "pbtn", type: "button", "aria-pressed": String(on), onclick: function () { F.products = [slug]; renderAll(); } }, el("span", { text: name }), el("span", { class: "n", text: String(n) })));
+    }
+    function pall() {
+      return el("li", { class: "prow" }, el("span", { class: "pspace" }),
+        el("button", { class: "pbtn", type: "button", "aria-pressed": String(!F.products.length), onclick: function () { F.products = []; renderAll(); } }, el("span", { text: "All products" }), el("span", { class: "n", text: String(openCount("all")) })));
+    }
+    rail.append(el("div", {}, el("h2", { text: "Product" }), el("ul", {}, pall()), el("div", { class: "hint", text: "Click a name to show just that product. Tick boxes to combine several." })));
+    KINDS.forEach(function (k) {
+      var ps = products.filter(function (p) { return p.kind === k.id; });
+      if (!ps.length) return;
+      rail.append(el("div", {}, el("h2", { text: k.label }), el("ul", {}, ps.map(function (p) { return pb(p.slug, p.name, openCount(p.slug)); }))));
+    });
+  }
+  function renderToolbar() {
+    var st = $("#fStatus"); st.textContent = "";
+    var scope = items.filter(function (i) { return !F.products.length || F.products.indexOf(i.product_slug) >= 0; });
+    var allSt = !F.statuses.length || F.statuses.length === STATUS.length;
+    function quick(label, ids, on) { return el("button", { class: "chip quick", type: "button", "aria-pressed": String(on), onclick: function () { F.statuses = ids.slice(); renderAll(); } }, label); }
+    st.append(el("span", { class: "chips-lbl", text: "Status" }),
+      quick("Open", OPEN_IDS, !allSt && sameSet(F.statuses, OPEN_IDS)), quick("Closed", CLOSED_IDS, !allSt && sameSet(F.statuses, CLOSED_IDS)), quick("All", [], allSt),
+      el("span", { class: "chip-sep", "aria-hidden": "true" }));
+    STATUS.forEach(function (s) {
+      var n = scope.filter(function (i) { return i.status === s.id; }).length, on = !allSt && F.statuses.indexOf(s.id) >= 0;
+      st.append(el("button", { class: "chip st", type: "button", "aria-pressed": String(on), title: "Add or remove " + s.label + " from the list", onclick: function () { F.statuses = toggleIn(allSt ? [] : F.statuses, s.id); renderAll(); } }, s.label, el("span", { class: "n", text: String(n) })));
+    });
+    $("#fSort").value = F.sort;
+    document.querySelectorAll("#fType button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === F.type)); });
+    var pf = $("#fPlatform"); pf.textContent = "";
+    [["all", "Platform: all"]].concat(PLATFORM.filter(function (x) { return x.id; }).map(function (x) { return [x.id, "Platform: " + x.label]; })).concat([["unset", "Platform: not set"]]).forEach(function (o) { pf.append(el("option", { value: o[0], text: o[1] })); });
+    pf.value = F.platform; pf.hidden = !schema().platform;
+    var fp = $("#fProduct"); fp.textContent = ""; fp.append(el("option", { value: "all", text: "All products" }));
+    products.forEach(function (p) { fp.append(el("option", { value: p.slug, text: p.name })); });
+    if (F.products.length > 1) fp.append(el("option", { value: "__multi", text: F.products.length + " products selected" }));
+    fp.value = F.products.length > 1 ? "__multi" : (F.products[0] || "all");
+    var nVis = loaded && !loadErr ? visible().length : 0;
+    $("#copyOpen").textContent = (F.products.length === 1 ? "Copy brief" : "Copy list") + (nVis ? " (" + nVis + ")" : "");
+    $("#exportCsv").textContent = "Export shown" + (nVis ? " (" + nVis + ")" : "");
+    $("#exportAll").textContent = "Export all" + (items.length ? " (" + items.length + ")" : "");
+    var bf = $("#fBriefs"); bf.textContent = "";
+    if (loaded && !loadErr && F.products.length > 1) {
+      var shown = visible();
+      products.filter(function (p) { return F.products.indexOf(p.slug) >= 0; }).forEach(function (p) {
+        var n = shown.filter(function (i) { return i.product_slug === p.slug; }).length;
+        if (n) bf.append(el("button", { class: "chip", type: "button", title: "Copy a brief for " + p.name + " only", onclick: function () { copyBrief(p.slug); } }, p.name, el("span", { class: "n", text: String(n) })));
+      });
+      if (bf.children.length) bf.prepend(el("span", { class: "chips-lbl", text: "Copy brief for" }));
+    }
+    bf.hidden = !bf.children.length;
+    var cp = F.products.length === 1 ? prodBy(F.products[0]) : null, op = $("#openProd");
+    if (cp && cp.base_url && isHttp(cp.base_url)) { op.href = cp.base_url; op.textContent = "Open " + cp.name + " \u2197"; op.hidden = false; }
+    else { op.hidden = true; op.removeAttribute("href"); }
+  }
+  function renderList() {
+    var box = $("#list"); box.textContent = "";
+    if (!loaded) { box.append(el("div", { class: "empty" }, el("p", { text: "Loading" }))); return; }
+    if (loadErr) { box.append(el("div", { class: "empty" }, el("h3", { text: "Could not load the log" }), el("p", { text: loadErr }), el("button", { class: "btn", type: "button", onclick: load, text: "Try again" }))); return; }
+    if (!items.length) { box.append(el("div", { class: "empty" }, el("h3", { text: "Nothing logged yet" }), el("p", { text: "Reports sent from your apps appear here. You can also add an item for a skill or project instruction." }), el("button", { class: "btn primary", type: "button", onclick: function () { openSheet(null); }, text: "New item" }))); return; }
+    var list = visible();
+    if (!list.length) { box.append(el("div", { class: "empty" }, el("h3", { text: "No items match these filters" }), el("button", { class: "btn", type: "button", onclick: function () { F.products = []; F.type = "all"; F.statuses = []; F.platform = "all"; F.q = ""; $("#fq").value = ""; renderAll(); }, text: "Show everything" }))); return; }
+    var rev = relRevMap();
+    list.forEach(function (it) {
+      var sevL = (SEV.filter(function (s) { return s.id === it.severity; })[0] || {}).label;
+      var nl = linksOf(it).length, nr = relatedAll(it, rev).length;
+      var meta = [it.type === "defect" ? "Defect" : "Request", pname(it.product_slug), sevL, it.platform && it.platform !== "na" ? platLabel(it.platform) : null, nl ? nl + (nl === 1 ? " link" : " links") : null, nr ? nr + " related" : null, it.record_label ? "Record " + it.record_label : null, rcOf(it) ? "Cause: " + rcOf(it) : null];
+      box.append(el("button", { class: "item" + (isOpen(it) ? "" : " closed"), type: "button", onclick: function () { openSheet(it.id); } },
+        el("span", { class: "key", text: keyOf(it) }),
+        el("span", { class: "main" }, el("div", { class: "ttl", text: it.title }), el("div", { class: "meta", text: meta.filter(Boolean).join(" · ") })),
+        el("span", { class: "pri" }, el("span", { class: "pill " + it.priority, text: (PRI.filter(function (x) { return x.id === it.priority; })[0] || PRI[2]).label })),
+        el("span", { class: "st" }, el("span", { class: "pill s " + it.status, text: stOf(it.status).label })),
+        el("span", { class: "age", text: ageStr(it.created_at), title: "Reported " + fmtDate(it.created_at) })));
+    });
+  }
+
+  /* ---------- trends ---------- */
+  function weekStart(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
+  function bars(rows, max) {
+    return el("div", { class: "bars" }, rows.map(function (r) {
+      var tot = r.open + r.closed;
+      return el("div", { class: "brow" }, el("span", { class: "nm", text: r.name }),
+        el("span", { class: "track", title: r.open + " open, " + r.closed + " closed" },
+          el("span", { class: "seg-open", style: "width:" + (max ? r.open / max * 100 : 0) + "%" }), el("span", { class: "seg-closed", style: "width:" + (max ? r.closed / max * 100 : 0) + "%" })),
+        el("span", { class: "v", text: String(tot) }));
+    }));
+  }
+  function legend() { return el("div", { class: "legend" }, el("span", {}, el("i", { class: "seg-open" }), "Open"), el("span", {}, el("i", { class: "seg-closed" }), "Closed")); }
+  function group(list, keyFn, nameFn) {
+    var m = {}; list.forEach(function (it) { var k = keyFn(it); if (k == null) return; (m[k] = m[k] || { name: nameFn(k), open: 0, closed: 0, items: [] })[isOpen(it) ? "open" : "closed"]++; m[k].items.push(it); });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return (b.open + b.closed) - (a.open + a.closed); });
+  }
+  // Defects and requests answer different questions, so Trends shows one kind at a time.
+  var trendKind = "defect";
+  function renderTrends() {
+    var box = $("#trendsView"); box.textContent = "";
+    if (!loaded || loadErr || !items.length) { box.append(el("div", { class: "list" }, el("div", { class: "empty" }, el("h3", { text: "Trends appear once there is something logged" })))); return; }
+    var isDef = trendKind === "defect", pool = items.filter(function (i) { return i.type === trendKind; });
+    box.append(el("div", { class: "seg", role: "group", "aria-label": "Show trends for", style: "margin-bottom:14px" },
+      [["defect", "Defects"], ["feature", "Requests"]].map(function (o) { return el("button", { type: "button", "aria-pressed": String(trendKind === o[0]), onclick: function () { trendKind = o[0]; renderTrends(); } }, o[1]); })));
+    if (!pool.length) { box.append(el("div", { class: "list" }, el("div", { class: "empty" }, el("h3", { text: isDef ? "No defects logged yet" : "No requests logged yet" })))); return; }
+    var open = pool.filter(isOpen), now = Date.now();
+    var ages = open.map(function (i) { return (now - ts(i.created_at)) / 864e5; }).sort(function (a, b) { return a - b; });
+    var med = ages.length ? Math.round(ages[Math.floor(ages.length / 2)]) : 0;
+    var closed30 = pool.filter(function (i) { return i.closed_at && now - ts(i.closed_at) < 30 * 864e5; }).length;
+    var stats = el("section", { class: "stats" });
+    (isDef
+      ? [["Open", open.length], ["Median age of open (days)", med], ["Closed in last 30 days", closed30], ["Without a root cause", open.filter(function (i) { return !rcOf(i); }).length]]
+      : [["Open", open.length], ["Median age of open (days)", med], ["Shipped (Done)", pool.filter(function (i) { return i.status === "done"; }).length], ["Declined (Won't fix)", pool.filter(function (i) { return i.status === "wontfix"; }).length]])
+      .forEach(function (d) { stats.append(el("div", { class: "stat" }, el("b", { text: String(d[1]) }), el("span", { text: d[0] }))); });
+    box.append(stats);
+
+    // opened vs closed per week
+    var w0 = weekStart(now), weeks = [];
+    for (var i = 11; i >= 0; i--) weeks.push(w0 - i * 7 * 864e5);
+    var op = weeks.map(function (w) { return pool.filter(function (it) { var t = ts(it.created_at); return t >= w && t < w + 7 * 864e5; }).length; });
+    var cl = weeks.map(function (w) { return pool.filter(function (it) { var t = ts(it.closed_at); return t && t >= w && t < w + 7 * 864e5; }).length; });
+    var wmax = Math.max(1, Math.max.apply(null, op.concat(cl)));
+    var wk = el("div", { class: "weeks", role: "img", "aria-label": (isDef ? "Defects" : "Requests") + " opened and closed per week, last 12 weeks" });
+    var wl = el("div", { class: "wkl" });
+    weeks.forEach(function (w, ix) {
+      wk.append(el("div", { class: "wk", title: "Week of " + fmtDate(w) + ": " + op[ix] + " opened, " + cl[ix] + " closed" },
+        el("div", { class: "seg-open", style: "height:" + op[ix] / wmax * 100 + "%" }), el("div", { class: "seg-closed", style: "height:" + cl[ix] / wmax * 100 + "%" })));
+      wl.append(el("span", { text: (new Date(w).getMonth() + 1) + "/" + new Date(w).getDate() }));
+    });
+    var c1 = el("div", { class: "card" }, el("h3", { text: "Opened vs closed, by week" }),
+      el("p", { class: "hint", text: isDef ? "If the blue bars keep outrunning the green, reports are arriving faster than you resolve them." : "Ideas usually arrive faster than they ship. Watch the backlog age instead of trying to close the gap." }),
+      el("div", { class: "legend" }, el("span", {}, el("i", { class: "seg-open" }), "Opened"), el("span", {}, el("i", { class: "seg-closed" }), "Closed")), wk, wl);
+
+    var byP = group(pool, function (it) { return it.product_slug; }, pname);
+    var pmax = Math.max.apply(null, byP.map(function (r) { return r.open + r.closed; }));
+    var c2 = el("div", { class: "card" }, el("h3", { text: "By product" }), el("p", { class: "hint", text: isDef ? "Where problems concentrate." : "Which tools attract the most ideas." }), legend(), bars(byP, pmax));
+
+    var byC = group(pool, function (it) { return it.category || "unset"; }, function (k) { return (CAT.filter(function (c) { return c.id === k; })[0] || { label: "Not categorized" }).label; });
+    var cmax = Math.max.apply(null, byC.map(function (r) { return r.open + r.closed; }));
+    var c3 = el("div", { class: "card" }, el("h3", { text: "By category" }), el("p", { class: "hint", text: isDef ? "What kind of problem keeps recurring across products." : "What kind of change you keep asking for." }), legend(), bars(byC, cmax));
+
+    var c4, c5;
+    if (isDef) {
+      var rc = group(pool, function (it) { var v = rcOf(it); return v ? v.toLowerCase() : null; }, function (k) { return k; })
+        .filter(function (g) { return g.items.length > 1; });
+      c4 = el("div", { class: "card" }, el("h3", { text: "Shared root causes" }), el("p", { class: "hint", text: "Defects you labelled with the same root cause. One fix may close several." }));
+      if (!rc.length) c4.append(el("p", { class: "hint", text: "None yet. Give related defects the same root cause in the item sheet and they group here." }));
+      rc.forEach(function (g) { c4.append(el("div", { class: "cluster" }, el("b", { text: g.name + " (" + g.items.length + ", " + g.open + " open)" }), el("ul", {}, g.items.map(function (i) { return el("li", { text: keyOf(i) + " " + i.title + " · " + pname(i.product_slug) }); })))); });
+
+      var hot = group(pool, function (it) { return it.record_id ? it.product_slug + "|" + it.record_id : null; }, function (k) { return k; }).filter(function (g) { return g.items.length > 1; });
+      c5 = el("div", { class: "card" }, el("h3", { text: "Records reported more than once" }), el("p", { class: "hint", text: "Specific records that keep having trouble." }));
+      if (!hot.length) c5.append(el("p", { class: "hint", text: "None yet." }));
+      hot.forEach(function (g) { var f = g.items[0]; c5.append(el("div", { class: "cluster" }, el("b", { text: pname(f.product_slug) + " · " + (f.record_label || f.record_id) + " (" + g.items.length + ")" }), el("ul", {}, g.items.map(function (i) { return el("li", { text: keyOf(i) + " " + i.title }); })))); });
+    } else {
+      var bk = [["Under 2 weeks", 0, 14], ["2 to 8 weeks", 14, 56], ["2 to 6 months", 56, 180], ["Over 6 months", 180, 1e9]].map(function (b) {
+        return { name: b[0], open: open.filter(function (i) { var d = (now - ts(i.created_at)) / 864e5; return d >= b[1] && d < b[2]; }).length, closed: 0 };
+      });
+      var bmax = Math.max.apply(null, bk.map(function (r) { return r.open; }));
+      c4 = el("div", { class: "card" }, el("h3", { text: "Backlog age" }), el("p", { class: "hint", text: "How long open requests have waited. A growing bottom bar means ideas are going stale." }), bars(bk, bmax));
+      c5 = el("div", { class: "card" }, el("h3", { text: "Themes" }),
+        el("p", { class: "hint", text: "Themes come from reading the full records, not one field. Copy every request, open and closed, and paste it into a Claude chat to find the recurring needs." }),
+        el("button", { class: "btn", type: "button", text: "Copy requests for theme review (" + pool.length + ")", onclick: function () { var b = themeBrief(); if (!b) { toast("No requests to review."); return; } copyText(b, "Theme review copied. Paste it into a Claude chat."); } }));
+    }
+    box.append(el("div", { class: "grid2" }, c1, c2, c3, c4, c5));
+  }
+
+  function renderAll() {
+    if (F.products.length && products.length) F.products = F.products.filter(function (sl) { return !!prodBy(sl); });
+    renderStats(); renderRail(); renderToolbar(); renderList(); renderBanner();
+    if (tab === "trends") renderTrends();
+  }
+  function setTab(t) {
+    tab = t;
+    $("#tabQueue").setAttribute("aria-selected", String(t === "queue")); $("#tabTrends").setAttribute("aria-selected", String(t === "trends"));
+    $("#queueView").hidden = t !== "queue"; $("#trendsView").hidden = t !== "trends";
+    if (t === "trends") renderTrends();
+  }
+
+  /* ---------- sheet ---------- */
+  // closeSheet() always closes (used after Save, Delete and Discard). Everything else goes through sheetCtl.requestClose(),
+  // which asks first when the form has unsaved changes.
+  var sheetCtl = null;
+  function closeSheet() { sheetCtl = null; window.removeEventListener("beforeunload", onUnload); $("#overlay").textContent = ""; document.removeEventListener("keydown", onKey); if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} } }
+  function onKey(e) { if (e.key === "Escape" && sheetCtl) sheetCtl.requestClose(); }
+  function onUnload(e) { if (sheetCtl && sheetCtl.isDirty()) { e.preventDefault(); e.returnValue = ""; } }
+  function field(label, id, ctl, hint) { return el("div", { class: "field" }, el("label", { for: id, text: label }), ctl, hint ? el("div", { class: "hint", text: hint }) : null); }
+  function sel(id, opts, val) { var s = el("select", { id: id }); opts.forEach(function (o) { s.append(el("option", { value: o.id, text: o.label })); }); s.value = val == null ? "" : val; return s; }
+
+  function openSheet(id) {
+    lastFocus = document.activeElement;
+    var it = id ? items.filter(function (i) { return i.id === id; })[0] : null;
+    if (id && !it) return;
+    var editing = !!it, type = it ? it.type : "defect";
+    var baseline = null, saving = false;
+    var cur = it || { priority: "P3", status: "new", severity: "", product_slug: F.products.length === 1 ? F.products[0] : "" };
+
+    var typeD = el("button", { type: "button", text: "Defect", "aria-pressed": String(type === "defect") });
+    var typeF = el("button", { type: "button", text: "Feature request", "aria-pressed": String(type === "feature") });
+    var prod = el("select", { id: "fProd" }, el("option", { value: "", text: "Choose a product" }));
+    KINDS.forEach(function (k) { var ps = products.filter(function (p) { return p.kind === k.id; }); if (!ps.length) return; var g = el("optgroup", { label: k.label }); ps.forEach(function (p) { g.append(el("option", { value: p.slug, text: p.name })); }); prod.append(g); });
+    prod.value = cur.product_slug || "";
+    var title = el("input", { type: "text", id: "fTitle", maxlength: "200" }); title.value = cur.title || "";
+    var detail = el("textarea", { id: "fDetail" }); detail.value = cur.detail || "";
+    var steps = el("textarea", { id: "fSteps" }); steps.value = cur.steps || "";
+    var expected = el("textarea", { id: "fExpected" }); expected.value = cur.expected || "";
+    var sev = sel("fSev", SEV_OPTS, cur.severity || ""), pri = sel("fPri", PRI, cur.priority), status = sel("fStatus2", STATUS, cur.status);
+    var cat = sel("fCat", CAT, cur.category || "");
+    var rcIn = el("input", { type: "text", id: "fRc", list: "rcList", maxlength: "120", placeholder: "e.g. receipt flag not saved" }); rcIn.value = editing && type === "defect" ? rcOf(cur) : "";
+    var rcList = el("datalist", { id: "rcList" });
+    items.filter(function (i) { return i.type === "defect"; }).map(function (i) { return i.root_cause; }).filter(function (v, ix, a) { return v && a.indexOf(v) === ix; }).forEach(function (v) { rcList.append(el("option", { value: v })); });
+    var rcF = field("Root cause", "fRc", rcIn, "Same label on several defects groups them under Trends.");
+    // Related items: links to other items (duplicates, the same problem elsewhere, what this was converted from or to).
+    // Stored on this item; links from other items show as dashed chips and are read-only here.
+    var relIds = relIdsOf(cur).filter(function (x) { return (!it || x !== it.id) && !!itemById(x); });
+    var relBox = el("div", { class: "rel" });
+    var relIn = el("input", { type: "text", id: "fRelAdd", list: "relList", maxlength: "120", placeholder: "Type a key such as REQ-058, or part of a title", style: "flex:1 1 220px;min-width:0;width:auto" });
+    var relList = el("datalist", { id: "relList" });
+    var relHint = el("div", { class: "hint", hidden: true });
+    var relMap = {};
+    function relLabel(x) { return keyOf(x) + " " + x.title.slice(0, 70); }
+    items.filter(function (i) { return !it || i.id !== it.id; }).slice(0, 600).forEach(function (i) { relMap[relLabel(i)] = i; relList.append(el("option", { value: relLabel(i) })); });
+    function openRelated(otherId) {
+      if (isDirty()) { toast("Save or discard your changes before opening another item."); return; }
+      closeSheet(); openSheet(otherId);
+    }
+    function drawRel() {
+      relBox.textContent = "";
+      relIds.forEach(function (rid) {
+        var o = itemById(rid); if (!o) return;
+        relBox.append(el("span", { class: "relchip" + (isOpen(o) ? "" : " closed") },
+          el("button", { type: "button", title: o.title, onclick: function () { openRelated(o.id); } }, el("span", { class: "k", text: keyOf(o) }), o.title),
+          el("button", { type: "button", class: "rm", "aria-label": "Remove link to " + keyOf(o), title: "Remove link", text: "✕", onclick: function () { relIds = relIds.filter(function (x) { return x !== rid; }); drawRel(); syncSave(); } })));
+      });
+      if (it) relatedIn(it).forEach(function (o) {
+        if (relIds.indexOf(o.id) >= 0) return;
+        relBox.append(el("span", { class: "relchip in" + (isOpen(o) ? "" : " closed") },
+          el("button", { type: "button", title: o.title + " (links to this item)", onclick: function () { openRelated(o.id); } }, el("span", { class: "k", text: "← " + keyOf(o) }), o.title)));
+      });
+      if (!relBox.children.length) relBox.append(el("span", { class: "hint", text: "Nothing linked yet." }));
+    }
+    function addRel() {
+      var v = relIn.value.trim(); relHint.hidden = true; if (!v) return;
+      var found = relMap[v] || null, m = v.match(/^(DEF|REQ)-0*(\d+)\b/i);
+      if (!found && m) { var want = m[1].toUpperCase() + "-" + pad(parseInt(m[2], 10)); found = items.filter(function (i) { return keyOf(i) === want; })[0] || null; }
+      if (!found) { var q = v.toLowerCase(), hits = items.filter(function (i) { return (!it || i.id !== it.id) && (keyOf(i) + " " + i.title).toLowerCase().indexOf(q) >= 0; }); if (hits.length === 1) found = hits[0]; else { relHint.textContent = hits.length ? hits.length + " items match. Type more of the title, or the key." : "No item matches. Try the key, such as REQ-058."; relHint.hidden = false; return; } }
+      if (it && found.id === it.id) { relHint.textContent = "An item can't be related to itself."; relHint.hidden = false; return; }
+      if (relIds.indexOf(found.id) >= 0) { relHint.textContent = keyOf(found) + " is already linked."; relHint.hidden = false; relIn.value = ""; return; }
+      relIds.push(found.id); relIn.value = ""; drawRel(); syncSave();
+    }
+    relIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addRel(); } });
+    relIn.addEventListener("input", function () { if (relMap[relIn.value]) addRel(); }); // picking from the suggestion list adds it straight away
+    drawRel();
+    var relF = schema().related
+      ? el("div", { class: "field" }, el("label", { text: "Related items" }), relBox,
+          el("div", { class: "btnrow" }, relIn, el("button", { class: "btn xs", type: "button", text: "+ Add", onclick: addRel })), relList, relHint,
+          el("div", { class: "hint", text: "Duplicates, the same problem seen elsewhere, or what this was converted from or to. Dashed chips link here from another item." }))
+      : el("div", { class: "field" }, el("label", { text: "Related items" }), el("div", { class: "hint", text: "Needs the one-time database step (see the banner at the top)." }));
+    var notes = el("textarea", { id: "fNotes" }); notes.value = cur.notes || "";
+
+    // Links found in the Notes text, shown as clickable (tests whether a separate links field is needed)
+    var noteLinks = el("div", { class: "notelinks", hidden: true });
+    function syncNoteLinks() {
+      var found = (notes.value.match(/https?:\/\/[^\s<>"')\]]+/g) || []).map(function (u) { return u.replace(/[.,;:]+$/, ""); });
+      noteLinks.textContent = "";
+      found.forEach(function (u, i) { noteLinks.append(el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: autoLabel(u) + (found.length > 1 ? " " + (i + 1) : "") + " ↗" })); });
+      noteLinks.hidden = !found.length;
+    }
+    notes.addEventListener("input", syncNoteLinks); syncNoteLinks();
+
+    // Platform (REQ-032). Skills and project instructions default to N/A on new items.
+    var plat = sel("fPlat", PLATFORM, cur.platform || ""); plat.disabled = !schema().platform;
+    var platF = field("Platform", "fPlat", plat, schema().platform ? "Where it happens. Skills and instructions default to N/A." : "Needs the one-time database step (see the banner at the top).");
+
+    // One-click jump to the product (REQ-002)
+    var prodLink = el("a", { class: "linkbtn", target: "_blank", rel: "noopener noreferrer", hidden: true });
+    var prodField = field("Product", "fProd", prod); prodField.append(prodLink);
+    function syncProdLink() {
+      var p = prodBy(prod.value);
+      if (p && p.base_url && isHttp(p.base_url)) { prodLink.href = p.base_url; prodLink.textContent = "Open " + p.name + " \u2197"; prodLink.hidden = false; } else prodLink.hidden = true;
+    }
+    function appNeedsPlat() { var p = prodBy(prod.value); return !!p && p.kind === "app" && schema().platform; }
+    function syncPlatReq() {
+      var req = appNeedsPlat();
+      platF.querySelector("label").textContent = req ? "Platform (required for apps)" : "Platform";
+      [].forEach.call(plat.options, function (o) { if (o.value === "na") o.disabled = req; });
+    }
+    prod.addEventListener("change", function () {
+      syncProdLink();
+      var p = prodBy(prod.value);
+      if (!editing && p && p.kind !== "app" && !plat.value && !plat.disabled) plat.value = "na";
+      if (p && p.kind === "app" && plat.value === "na") plat.value = "";
+      syncPlatReq(); syncSave();
+    });
+    syncPlatReq();
+    syncProdLink();
+
+    // Links (REQ-025): any number of labelled links to chats, Drive files and so on
+    var linkRows = [], linksBox = el("div", { class: "links" }), lblList = el("datalist", { id: "lblList" });
+    ["Working chat", "Resolution chat", "Google Drive", "Other"].forEach(function (v) { lblList.append(el("option", { value: v })); });
+    function addLink(l) {
+      var lab = el("input", { type: "text", class: "lbl", maxlength: "60", placeholder: "Label (optional)", list: "lblList", "aria-label": "Link label" }); lab.value = (l && l.label) || "";
+      var url = el("input", { type: "url", maxlength: "1000", placeholder: "https://", "aria-label": "Link address" }); url.value = (l && l.url) || "";
+      var open = el("a", { class: "linkbtn", target: "_blank", rel: "noopener noreferrer", text: "Open \u2197", hidden: true });
+      var rm = el("button", { class: "btn xs", type: "button", "aria-label": "Remove link", text: "\u2715" });
+      var row = el("div", { class: "linkrow" }, lab, url, open, rm), ref = { lab: lab, url: url };
+      function sync() { var u = url.value.trim(); if (isHttp(u)) { open.href = u; open.hidden = false; } else open.hidden = true; }
+      url.addEventListener("input", sync); sync();
+      rm.addEventListener("click", function () { linkRows = linkRows.filter(function (r) { return r !== ref; }); row.remove(); syncSave(); });
+      linkRows.push(ref); linksBox.append(row);
+    }
+    function collectLinks() {
+      return linkRows.map(function (r) { var u = r.url.value.trim(); return u ? { label: r.lab.value.trim() || autoLabel(u), url: u } : null; }).filter(Boolean);
+    }
+    linksOf(cur).forEach(addLink);
+    var linksF = schema().links
+      ? el("div", { class: "field" }, el("label", { text: "Links" }), linksBox,
+          el("div", { class: "btnrow" }, el("button", { class: "btn xs", type: "button", text: "+ Add link", onclick: function () { addLink(); syncSave(); linkRows[linkRows.length - 1].url.focus(); } })),
+          lblList, el("div", { class: "hint", text: "Claude chats, Drive files or anything else with more context." }))
+      : el("div", { class: "field" }, el("label", { text: "Links" }), el("div", { class: "hint", text: "Needs the one-time database step (see the banner at the top)." }));
+
+    var detailF = field("", "fDetail", detail), stepsF = field("Where and how to reproduce", "fSteps", steps), expF = field("What should have happened", "fExpected", expected), sevF = field("Impact", "fSev", sev);
+    var err = el("div", { class: "err", role: "alert" });
+    function syncType() {
+      var d = type === "defect";
+      typeD.setAttribute("aria-pressed", String(d)); typeF.setAttribute("aria-pressed", String(!d));
+      detailF.querySelector("label").textContent = d ? "What happened" : "What you want";
+      stepsF.hidden = !d; expF.hidden = !d; sevF.hidden = !d; rcF.hidden = !d;
+      syncSave();
+    }
+    typeD.addEventListener("click", function () { if (!editing) { type = "defect"; syncType(); } });
+    typeF.addEventListener("click", function () { if (!editing) { type = "feature"; syncType(); } });
+
+    function collect() {
+      var d = type === "defect";
+      var o = { type: type, product_slug: prod.value, title: title.value.trim(), detail: nz(detail.value), steps: d ? nz(steps.value) : null, expected: d ? nz(expected.value) : null,
+        severity: d ? nz(sev.value) : null, priority: pri.value, status: status.value, category: nz(cat.value), root_cause: d ? nz(rcIn.value) : (editing ? nz(cur.root_cause) : null), notes: nz(notes.value) };
+      var sc = schema(); if (sc.links) o.links = collectLinks(); if (sc.platform) o.platform = nz(plat.value); if (sc.related) o.related_ids = relIds.slice();
+      return o;
+    }
+    var save = el("button", { class: "btn primary", type: "button", text: editing ? "Save changes" : "Log it" });
+    save.addEventListener("click", function () {
+      err.textContent = ""; var d = collect();
+      if (!d.product_slug) { err.textContent = "Choose which product this belongs to."; prod.focus(); return; }
+      if (!d.title) { err.textContent = "Add a short title."; title.focus(); return; }
+      if (appNeedsPlat() && (!d.platform || d.platform === "na")) { err.textContent = "Choose Desktop, Mobile or Both for the platform."; plat.focus(); return; }
+      var badLink = (d.links || []).filter(function (l) { return !isHttp(l.url); })[0];
+      if (badLink) { err.textContent = "Links must start with https:// (check: " + badLink.url.slice(0, 40) + ")."; return; }
+      saving = true; syncSave();
+      var p = editing ? api("fb_items?id=eq." + it.id, { method: "PATCH", body: d, prefer: "return=representation" }) : api("fb_items", { method: "POST", body: d, prefer: "return=representation" });
+      p.then(function (rows) {
+        var row = rows && rows[0]; if (row) { if (editing) items = items.map(function (x) { return x.id === row.id ? row : x; }); else items.unshift(row); }
+        closeSheet(); renderAll(); toast(editing ? "Saved " + keyOf(row || it) : "Logged " + keyOf(row || { type: d.type, seq: 0 }));
+      }, function (e) { saving = false; syncSave(); err.textContent = e.message; });
+    });
+    // Convert: creates the other type as a new, linked record and marks this one Converted. This item keeps its key and every field.
+    var convertMsg = el("span", { text: "" });
+    var convertBar = el("div", { class: "discard", role: "alert", hidden: true }, convertMsg,
+      el("button", { class: "btn", type: "button", text: "Cancel", onclick: function () { convertBar.hidden = true; } }),
+      el("button", { class: "btn", type: "button", text: "Convert", onclick: doConvert }));
+    function tl(t) { return t === "defect" ? "Defect" : "Feature request"; }
+    function askConvert() {
+      err.textContent = "";
+      if (isDirty()) { err.textContent = "Save or discard your changes before converting."; return; }
+      var nt = tl(it.type === "feature" ? "defect" : "feature");
+      convertMsg.textContent = "Convert " + keyOf(it) + " to a " + nt + "? A new " + nt + " is created and linked here, and " + keyOf(it) + " is marked Converted. " + keyOf(it) + " keeps its key and all its fields.";
+      convertBar.hidden = false; convertBar.querySelector("button").focus();
+    }
+    function doConvert() {
+      if (saving) return;
+      var newType = it.type === "feature" ? "defect" : "feature", sc = schema(), today = fmtDate(Date.now());
+      var body = { type: newType, product_slug: it.product_slug, title: it.title, detail: nz(it.detail), steps: null, expected: null, severity: null, priority: it.priority, status: "new",
+        category: nz(it.category), root_cause: null, notes: today + ": converted from " + tl(it.type) + " (" + keyOf(it) + ")", related_ids: [it.id] };
+      if (sc.links) body.links = linksOf(it);
+      if (sc.platform) body.platform = nz(it.platform);
+      err.textContent = ""; convertBar.hidden = true; saving = true; syncSave();
+      api("fb_items", { method: "POST", body: body, prefer: "return=representation" }).then(function (rows) {
+        var nr = rows && rows[0];
+        if (!nr) { saving = false; syncSave(); err.textContent = "The new item was not returned. Reload the Hub and check before trying again."; return; }
+        items.unshift(nr);
+        var nk = keyOf(nr), line = today + ": converted to " + tl(newType) + " (" + nk + ")";
+        return api("fb_items?id=eq." + it.id, { method: "PATCH", body: { status: "converted", notes: (it.notes ? it.notes + "\n" : "") + line }, prefer: "return=representation" }).then(function (r2) {
+          var orow = r2 && r2[0]; if (orow) items = items.map(function (x) { return x.id === orow.id ? orow : x; });
+          closeSheet(); renderAll(); toast("Converted " + keyOf(it) + " to " + nk); openSheet(nr.id);
+        }, function (e) {
+          renderAll(); saving = false; syncSave();
+          err.textContent = "Created " + nk + ", but could not mark " + keyOf(it) + " as Converted (" + e.message + "). Set its status to Converted by hand.";
+        });
+      }, function (e) { saving = false; syncSave(); err.textContent = e.message; });
+    }
+    var row = el("div", { class: "btnrow" }, save, el("button", { class: "btn", type: "button", onclick: requestClose, text: "Cancel" }), el("span", { class: "spacer" }));
+    if (editing) {
+      if (schema().related && it.status !== "converted") row.append(el("button", { class: "btn", type: "button", text: "Convert to " + (it.type === "feature" ? "Defect" : "Request"), onclick: askConvert }));
+      row.append(el("button", { class: "btn", type: "button", text: "Copy fix brief", onclick: function () { copyText(briefFor(Object.assign({}, it, collect())), "Fix brief copied. Paste it into the matching Claude project or skill chat."); } }));
+      row.append(el("button", { class: "btn", type: "button", text: "Copy record", onclick: function () { copyText(recordText(Object.assign({}, it, collect())), "Record copied. Paste it anywhere you need the full context."); } }));
+      var del = el("button", { class: "btn danger", type: "button", text: "Delete" });
+      del.addEventListener("click", function () {
+        if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "Confirm delete"; return; }
+        api("fb_items?id=eq." + it.id, { method: "DELETE" }).then(function () { items = items.filter(function (x) { return x.id !== it.id; }); closeSheet(); renderAll(); toast("Deleted " + keyOf(it)); }, function (e) { err.textContent = e.message; });
+      });
+      row.append(del);
+    }
+
+    var rec = null;
+    if (editing && (it.record_id || it.screen || it.source_url)) {
+      rec = el("div", { class: "recbox" });
+      rec.append(el("div", { text: "Screen: " + (it.screen || "n/a") }));
+      if (it.record_id) rec.append(el("div", { text: "Record: " + (it.record_type ? it.record_type + " " : "") + (it.record_label || it.record_id) }));
+      var link = it.record_link || it.source_url;
+      if (link && /^https?:\/\//i.test(link)) rec.append(el("div", {}, el("a", { href: link, target: "_blank", rel: "noopener noreferrer", text: it.record_id ? "Open the record" : "Open where it happened" })));
+    }
+    function isDirty() { return baseline !== null && JSON.stringify(collect()) !== baseline; }
+    function hideDiscard() { discardBar.hidden = true; }
+    function syncSave() {
+      if (baseline === null) return;
+      var dirty = isDirty();
+      save.disabled = saving || !dirty;
+      save.title = dirty || saving ? "" : "No changes to save";
+      if (!dirty) hideDiscard();
+      if (!saving) convertBar.hidden = true; // any edit makes an earlier Convert prompt stale
+    }
+    function requestClose() {
+      if (saving) return;
+      if (!convertBar.hidden) { convertBar.hidden = true; return; } // Esc or outside click first backs out of the Convert prompt
+      if (!isDirty()) { closeSheet(); return; }
+      if (!discardBar.hidden) { hideDiscard(); return; } // a second Esc or outside click backs out of the prompt
+      discardBar.hidden = false; discardBar.querySelector("button").focus();
+    }
+
+    var closeX = el("button", { class: "btn xbtn", type: "button", "aria-label": "Close", title: "Close", text: "\u2715", onclick: requestClose });
+    var discardBar = el("div", { class: "discard", role: "alert", hidden: true },
+      el("span", { text: "Discard your changes?" }),
+      el("button", { class: "btn", type: "button", text: "Keep editing", onclick: function () { hideDiscard(); title.focus(); } }),
+      el("button", { class: "btn danger", type: "button", text: "Discard", onclick: closeSheet }));
+
+    var panel = el("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": editing ? "Edit item" : "New item" },
+      el("div", { class: "sheet-head" },
+        el("div", {}, el("div", { class: "keyline", text: editing ? keyOf(it) + " \u00b7 reported " + fmtDate(it.created_at) + (it.closed_at ? " \u00b7 closed " + fmtDate(it.closed_at) : "") : "New item" }), el("h2", { text: editing ? "Edit item" : "New item" })),
+        closeX),
+      el("div", { class: "sheet-body" },
+        editing ? null : el("div", { class: "field" }, el("label", { text: "Type" }), el("div", { class: "seg", role: "group" }, typeD, typeF)),
+        prodField, field("Title", "fTitle", title), rec, detailF, stepsF, expF,
+        el("div", { class: "cols" }, sevF, field("Priority", "fPri", pri), field("Status", "fStatus2", status)),
+        el("div", { class: "cols" }, field("Category", "fCat", cat), platF),
+        rcF, rcList,
+        relF,
+        linksF,
+        field("Notes and resolution", "fNotes", notes, "What you decided, what changed, and the date you verified it."), noteLinks),
+      el("div", { class: "sheet-foot" }, discardBar, convertBar, err, row));
+    panel.addEventListener("input", syncSave);
+    panel.addEventListener("change", syncSave);
+
+    // Only an outside click that also STARTED outside closes the sheet, so dragging a text selection out of a field no longer does.
+    var downOnScrim = false;
+    var scrim = el("div", { class: "scrim" }, panel);
+    scrim.addEventListener("pointerdown", function (e) { downOnScrim = e.target === scrim; });
+    scrim.addEventListener("click", function (e) { if (e.target === scrim && downOnScrim) requestClose(); downOnScrim = false; });
+
+    $("#overlay").textContent = ""; $("#overlay").append(scrim);
+    document.addEventListener("keydown", onKey); syncType();
+    baseline = JSON.stringify(collect()); syncSave();
+    sheetCtl = { requestClose: requestClose, isDirty: isDirty };
+    window.addEventListener("beforeunload", onUnload);
+    setTimeout(function () { (editing ? title : prod).focus(); }, 30);
+  }
+
+  /* ---------- outputs ---------- */
+  function briefFor(it) {
+    var p = prodBy(it.product_slug) || { name: it.product_slug, kind: "app" };
+    var target = p.kind === "skill" ? "the skill's SKILL.md" : p.kind === "instructions" ? "the project's custom instructions" : p.kind === "output" ? "the output" : "the app";
+    var lines = [keyOf(it) + " · " + (it.type === "defect" ? "Defect" : "Feature request") + " · " + it.priority + " · " + p.name, "Title: " + it.title];
+    if (it.detail) lines.push((it.type === "defect" ? "What happened: " : "What I want: ") + it.detail);
+    if (it.expected) lines.push("What should have happened: " + it.expected);
+    if (it.steps) lines.push("Where and how to reproduce: " + it.steps);
+    if (it.record_id) lines.push("Record: " + (it.record_type || "") + " " + (it.record_label || it.record_id));
+    if (it.screen) lines.push("Screen: " + it.screen);
+    if (it.platform && it.platform !== "na") lines.push("Platform: " + platLabel(it.platform));
+    if (linksOf(it).length) lines.push("Links:\n" + linkLines(it).map(function (l) { return "- " + l; }).join("\n"));
+    if (relatedAll(it).length) lines.push("Related: " + relText(it));
+    if (rcOf(it)) lines.push("Suspected root cause: " + rcOf(it));
+    if (it.notes) lines.push("Notes so far: " + it.notes);
+    lines.push("", it.type === "defect" ? "Find the smallest change to " + target + " that fixes this, show me exactly what to change, and tell me how to confirm it worked."
+      : "Propose the smallest first version of this for " + target + ", show me exactly what to change, and tell me how to test it.");
+    return lines.join("\n");
+  }
+  function csvCell(v) { v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function exportCsv(all) {
+    var cols = ["Key", "Type", "Product", "Title", "Priority", "Impact", "Status", "Category", "Root cause", "Related", "Screen", "Record type", "Record", "Record link", "Reported", "Closed", "Detail", "Expected", "Steps", "Notes", "Platform", "Links"];
+    var shown = all === true ? items.slice() : visible();
+    if (!shown.length) { toast(all === true ? "Nothing to export." : "Nothing in the list to export."); return; }
+    var rev = relRevMap();
+    var rows = [cols.join(",")];
+    shown.slice().sort(function (a, b) { return ts(a.created_at) - ts(b.created_at); }).forEach(function (it) {
+      rows.push([keyOf(it), it.type, pname(it.product_slug), it.title, it.priority, it.severity, stOf(it.status).label, it.category, it.root_cause, relatedAll(it, rev).map(keyOf).join(" | "),
+        it.screen, it.record_type, it.record_label || it.record_id, it.record_link, fmtDate(it.created_at), fmtDate(it.closed_at), it.detail, it.expected, it.steps, it.notes, platLabel(it.platform), linkLines(it).join(" | ")].map(csvCell).join(","));
+    });
+    var a = el("a", { href: URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" })), download: "feedback-log-" + (all === true ? "all-" : "") + fmtDate(Date.now()) + ".csv" });
+    document.body.append(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast("Export ready (" + shown.length + (shown.length === 1 ? " item" : " items") + ")");
+  }
+  // REQ-038: the copy buttons follow what the list shows (selected products, statuses, type, platform and search).
+  // One product per brief, because each fix happens in that product's own chat and file.
+  function copyBrief(slug) {
+    var brief = productBrief(slug, visible().filter(function (i) { return i.product_slug === slug; }));
+    if (brief === null) { toast("Nothing to copy for " + pname(slug) + "."); return; }
+    copyText(brief, "Brief copied for " + pname(slug) + ". Paste it into that product's Claude chat.");
+  }
+  function copyOpen() {
+    var list = visible();
+    if (!list.length) { toast("Nothing in the list to copy."); return; }
+    if (F.products.length === 1) { copyBrief(F.products[0]); return; }
+    list = list.slice().sort(function (a, b) { return pr(a.priority) - pr(b.priority) || ts(a.created_at) - ts(b.created_at); });
+    var out = [list.length + " " + (list.length === 1 ? "item" : "items") + " (" + statusDesc() + ") as of " + fmtDate(Date.now()), ""];
+    products.forEach(function (p) { var its = list.filter(function (i) { return i.product_slug === p.slug; }); if (!its.length) return; out.push("## " + p.name); its.forEach(function (i) { out.push("- [" + i.priority + "] " + keyOf(i) + " " + i.title + " (" + stOf(i.status).label + ")"); }); out.push(""); });
+    copyText(out.join("\n").trim(), "List copied. For fixes, copy one product's brief at a time.");
+  }
+
+  // All feature requests (open and closed) with their full records, for finding themes in a Claude chat.
+  function themeBrief() {
+    var fr = items.filter(function (i) { return i.type === "feature"; }).sort(function (a, b) { return ts(a.created_at) - ts(b.created_at); });
+    if (!fr.length) return null;
+    var nOpen = fr.filter(isOpen).length, slugs = [];
+    products.forEach(function (p) { if (fr.some(function (i) { return i.product_slug === p.slug; })) slugs.push(p.slug); });
+    fr.forEach(function (i) { if (slugs.indexOf(i.product_slug) < 0) slugs.push(i.product_slug); });
+    var out = ["Feature request theme review \u2014 " + fr.length + " requests (" + nOpen + " open, " + (fr.length - nOpen) + " closed) across " + slugs.length + (slugs.length === 1 ? " product" : " products") + " as of " + fmtDate(Date.now()), ""];
+    slugs.forEach(function (sl) {
+      var its = fr.filter(function (i) { return i.product_slug === sl; });
+      out.push("## " + pname(sl) + " (" + its.length + ")", "");
+      its.forEach(function (i) { out.push(recordText(i, true), ""); });
+    });
+    out.push("---", "How to work on these: Read the full records, not only the titles. Group requests that point to the same underlying need and name each theme in plain words. For each theme list the item keys, how many are open versus closed, and which products it touches. Call out likely duplicates, requests that conflict, and requests that are really defects. Do not propose building anything yet. Tell me what the themes say about what I am trying to do and which one deserves attention first.");
+    return out.join("\n");
+  }
+
+  // The full record as plain text, for pasting anywhere (REQ-037). inBrief = compact heading used inside a product brief.
+  function recordText(it, inBrief) {
+    var p = prodBy(it.product_slug) || { name: it.product_slug }, d = it.type === "defect", L = [];
+    if (inBrief) L.push("### " + keyOf(it) + " [" + it.priority + "] " + it.title);
+    else L.push(keyOf(it) + " \u00b7 " + (d ? "Defect" : "Feature request") + " \u00b7 " + p.name, "Title: " + it.title);
+    var facts = [];
+    if (!inBrief) facts.push("Priority: " + it.priority);
+    facts.push("Status: " + stOf(it.status).label);
+    if (d && it.severity) facts.push("Impact: " + (SEV.filter(function (x) { return x.id === it.severity; })[0] || {}).label);
+    if (it.category) facts.push("Category: " + (CAT.filter(function (x) { return x.id === it.category; })[0] || { label: it.category }).label);
+    if (it.platform && it.platform !== "na") facts.push("Platform: " + platLabel(it.platform));
+    facts.push("Reported: " + fmtDate(it.created_at));
+    if (it.closed_at) facts.push("Closed: " + fmtDate(it.closed_at));
+    L.push(facts.join(" \u00b7 "));
+    if (it.detail) L.push((d ? "What happened: " : "What I want: ") + it.detail);
+    if (it.expected) L.push("What should have happened: " + it.expected);
+    if (it.steps) L.push("Where and how to reproduce: " + it.steps);
+    if (rcOf(it)) L.push("Root cause: " + rcOf(it));
+    if (relatedAll(it).length) L.push("Related: " + relText(it));
+    if (it.record_id) L.push("Record: " + (it.record_type || "") + " " + (it.record_label || it.record_id));
+    if (it.screen) L.push("Screen: " + it.screen);
+    if (linksOf(it).length) L.push("Links:\n" + linkLines(it).map(function (l) { return "- " + l; }).join("\n"));
+    if (it.notes) L.push("Notes and resolution: " + it.notes);
+    return L.join("\n");
+  }
+
+  // The given items for one product, grouped by root cause, with the product name and file type up top (REQ-037, REQ-038).
+  function productBrief(slug, list) {
+    var p = prodBy(slug); if (!p) return null;
+    var its = list.filter(function (i) { return i.product_slug === slug; });
+    if (!its.length) return null;
+    its.sort(function (a, b) { return pr(a.priority) - pr(b.priority) || sr(a.severity) - sr(b.severity) || ts(a.created_at) - ts(b.created_at); });
+    var kindText = p.kind === "skill" ? "Claude skill (SKILL.md)" : p.kind === "instructions" ? "Project custom instructions (text)" : p.kind === "output" ? "Output or artifact (document, site or file)" : "App (single HTML file)";
+    var attach = p.kind === "skill" ? "the current SKILL.md" : p.kind === "instructions" ? "the current custom instructions text" : p.kind === "output" ? "the current file or page" : "the current HTML file";
+    var groups = {}, order = [];
+    its.forEach(function (i) {
+      var fr = i.type === "feature", v = fr ? "" : rcOf(i), k = fr ? "__fr" : v.toLowerCase();
+      if (!groups[k]) { groups[k] = { name: v, fr: fr, items: [] }; order.push(k); }
+      groups[k].items.push(i);
+    });
+    function rank(k) { return k === "__fr" ? 2 : k === "" ? 1 : 0; }
+    order.sort(function (a, b) { return rank(a) - rank(b) || groups[b].items.length - groups[a].items.length; });
+    var out = [p.name + " \u2014 " + its.length + (its.length === 1 ? " item" : " items") + " (" + statusDesc() + ") as of " + fmtDate(Date.now()),
+      "Product: " + p.name, "File type: " + kindText, "Attach or paste: " + attach + " along with this brief."];
+    if (p.base_url) out.push("Lives at: " + p.base_url);
+    out.push("");
+    order.forEach(function (k) {
+      var g = groups[k];
+      out.push("## " + (g.fr ? "Feature requests" : g.name ? "Root cause: " + g.name : "No root cause logged yet") + " (" + g.items.length + ")", "");
+      g.items.forEach(function (i) { out.push(recordText(i, true), ""); });
+    });
+    out.push("---", "How to work on these: For each item, first state the problem the record is really reporting and the need behind it. The solutions written in the records are suggestions, not requirements. Propose the solution that best meets the need, and say where it differs from what the record suggests and why. Group related items. Describe each proposed fix in text and wait for my go before building or changing anything. For every item, finish with a note I can paste into its Notes and resolution field: Root cause / Resolution / how I can verify it.");
+    return out.join("\n");
+  }
+
+  // Edit product names and addresses (REQ-002). In this demo, adding or archiving products is not available.
+  function openProducts() {
+    lastFocus = document.activeElement;
+    var ok = schema().baseUrl, rows = [], baseline = null, saving = false;
+    var err = el("div", { class: "err", role: "alert" });
+    var permBtn = el("button", { class: "btn xs", type: "button", text: "Copy permission SQL", hidden: true, onclick: function () { copyText(PERM_SQL, "SQL copied. Paste it into the Supabase SQL editor and run it."); } });
+    var body = el("div", { class: "sheet-body" });
+    body.append(el("p", { class: "hint", text: "Rename a product, or set the address it lives at so you can open it from the Hub in one click. In this demo, adding or archiving products is not available." }));
+    if (!ok) body.append(el("div", { class: "recbox", text: "Addresses need one new database column. Use Copy SQL in the banner at the top of the page, run it in Supabase, then reload. Names can still be edited." }));
+    KINDS.forEach(function (k) {
+      var ps = products.filter(function (p) { return p.kind === k.id; }); if (!ps.length) return;
+      body.append(el("h3", { class: "kindhead k-" + k.id }, el("span", { text: k.label }), el("span", { class: "n", text: ps.length + (ps.length === 1 ? " product" : " products") })));
+      ps.forEach(function (p) {
+        var nm = el("input", { type: "text", id: "pn-" + p.slug, maxlength: "80" }); nm.value = p.name || "";
+        var bu = el("input", { type: "url", id: "pu-" + p.slug, maxlength: "500", placeholder: "https://" }); bu.value = p.base_url || ""; bu.disabled = !ok;
+        var openN = items.filter(function (i) { return i.product_slug === p.slug && isOpen(i); }).length;
+        var ttl = el("b", { text: p.name || p.slug }), flag = el("span", { class: "pcard-flag", text: "Edited", hidden: true });
+        var card = el("div", { class: "pcard k-" + k.id },
+          el("div", { class: "pcard-head" },
+            el("div", { class: "pcard-av", "aria-hidden": "true", text: (p.name || p.slug).charAt(0).toUpperCase() }),
+            el("div", { class: "pcard-title" }, ttl, el("div", { class: "pcard-meta" }, el("span", { class: "pcard-kind", text: { app: "App", skill: "Skill", instructions: "Instructions", output: "Output" }[k.id] }), el("span", { text: openN + " open" }), el("span", { class: "keyline", text: p.slug }))),
+            flag),
+          el("div", { class: "pcard-fields" }, field("Name", "pn-" + p.slug, nm), field("Address", "pu-" + p.slug, bu)));
+        var av = card.querySelector(".pcard-av");
+        function mark() { var ch = nm.value.trim() !== (p.name || "") || bu.value.trim() !== (p.base_url || ""); card.classList.toggle("edited", ch); flag.hidden = !ch; ttl.textContent = nm.value.trim() || p.slug; av.textContent = (nm.value.trim() || p.slug).charAt(0).toUpperCase(); }
+        nm.addEventListener("input", mark); bu.addEventListener("input", mark);
+        rows.push({ p: p, nm: nm, bu: bu });
+        body.append(card);
+      });
+    });
+    function snap() { return JSON.stringify(rows.map(function (r) { return [r.nm.value.trim(), r.bu.value.trim()]; })); }
+    function isDirty() { return baseline !== null && snap() !== baseline; }
+    function hideDiscard() { discardBar.hidden = true; }
+    function syncSave() { if (baseline === null) return; var dirty = isDirty(); save.disabled = saving || !dirty; save.title = dirty || saving ? "" : "No changes to save"; if (!dirty) hideDiscard(); }
+    function requestClose() {
+      if (saving) return;
+      if (!isDirty()) { closeSheet(); return; }
+      if (!discardBar.hidden) { hideDiscard(); return; }
+      discardBar.hidden = false; discardBar.querySelector("button").focus();
+    }
+    var save = el("button", { class: "btn primary", type: "button", text: "Save changes" });
+    save.addEventListener("click", function () {
+      err.textContent = ""; permBtn.hidden = true;
+      var changed = rows.filter(function (r) { return r.nm.value.trim() !== (r.p.name || "") || (ok && r.bu.value.trim() !== (r.p.base_url || "")); });
+      for (var i = 0; i < changed.length; i++) {
+        var c = changed[i], u = c.bu.value.trim();
+        if (!c.nm.value.trim()) { err.textContent = "Every product needs a name."; c.nm.focus(); return; }
+        if (ok && u && !isHttp(u)) { err.textContent = "The address for " + c.p.name + " must start with https://"; c.bu.focus(); return; }
+      }
+      if (!changed.length) { closeSheet(); return; }
+      saving = true; syncSave();
+      var chain = Promise.resolve();
+      changed.forEach(function (c) {
+        chain = chain.then(function () {
+          var b = { name: c.nm.value.trim() }; if (ok) b.base_url = nz(c.bu.value);
+          return api("fb_products?slug=eq." + encodeURIComponent(c.p.slug), { method: "PATCH", body: b, prefer: "return=representation" }).then(function (res) {
+            // A refused update by row-level security comes back as an empty list, not an error.
+            if (!res || !res.length) throw new Error("permission");
+            var row = res[0]; products = products.map(function (x) { return x.slug === row.slug ? row : x; }); c.p = row;
+          });
+        });
+      });
+      chain.then(function () { closeSheet(); renderAll(); toast("Products saved"); }, function (e) {
+        saving = false; syncSave(); renderAll();
+        if (e.message === "permission") { err.textContent = "Some changes were not saved. Your login may not be allowed to edit products yet."; permBtn.hidden = false; }
+        else err.textContent = e.message;
+      });
+    });
+    var closeX = el("button", { class: "btn xbtn", type: "button", "aria-label": "Close", title: "Close", text: "\u2715", onclick: requestClose });
+    var discardBar = el("div", { class: "discard", role: "alert", hidden: true },
+      el("span", { text: "Discard your changes?" }),
+      el("button", { class: "btn", type: "button", text: "Keep editing", onclick: function () { hideDiscard(); if (rows[0]) rows[0].nm.focus(); } }),
+      el("button", { class: "btn danger", type: "button", text: "Discard", onclick: closeSheet }));
+    var panel = el("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Products" },
+      el("div", { class: "sheet-head" }, el("div", {}, el("div", { class: "keyline", text: "Feedback Hub" }), el("h2", { text: "Products" })), closeX),
+      body,
+      el("div", { class: "sheet-foot" }, discardBar, err, el("div", { class: "btnrow" }, save, el("button", { class: "btn", type: "button", text: "Cancel", onclick: requestClose }), permBtn)));
+    panel.addEventListener("input", syncSave);
+    var downOnScrim = false, scrim = el("div", { class: "scrim" }, panel);
+    scrim.addEventListener("pointerdown", function (e) { downOnScrim = e.target === scrim; });
+    scrim.addEventListener("click", function (e) { if (e.target === scrim && downOnScrim) requestClose(); downOnScrim = false; });
+    $("#overlay").textContent = ""; $("#overlay").append(scrim);
+    document.addEventListener("keydown", onKey);
+    baseline = snap(); syncSave();
+    sheetCtl = { requestClose: requestClose, isDirty: isDirty };
+    window.addEventListener("beforeunload", onUnload);
+    setTimeout(function () { if (rows[0]) rows[0].nm.focus(); }, 30);
+  }
+
+  /* ---------- demo: spotlight tour, reset, mock chat transcripts ---------- */
+  var CHAT = "https://demo.invalid/chat/", dmClose = null, tourIx = -1, tourUi = null;
+  function showApp() {
+    $("#appView").hidden = false; renderAll();
+    load().then(function () {
+      var seen = false; try { seen = sessionStorage.getItem("fb-demo-toured") === "1"; } catch (e) {}
+      if (!seen) setTimeout(tourStart, 350);
+    });
+  }
+  function resetDemo() {
+    tourEnd(false);
+    try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+    db = null; F.products = []; F.type = "all"; F.statuses = OPEN_IDS.slice(); F.platform = "all"; F.q = ""; $("#fq").value = "";
+    closeSheet(); setTab("queue"); load().then(function () { toast("Demo reset to its starting data."); });
+  }
+  function byText(sel, txt) { return Array.prototype.filter.call(document.querySelectorAll(sel), function (n) { return n.textContent === txt; })[0]; }
+  function notesBox() { return document.querySelector("#fNotes"); }
+
+  var TOUR = [
+    { text: "Four defects across three products share one cause: dates stored as text. Trends only groups identical wording, so consistent capture matters.",
+      setup: function () { closeSheet(); trendKind = "defect"; setTab("trends"); },
+      target: function () { var h = byText("#trendsView .card h3", "Shared root causes"); return h && h.closest(".card"); } },
+    { text: "Ideas and bugs surface mid-task. This chat held two and logged both at a pause, so the work never lost focus.",
+      setup: function () { closeSheet(); setTab("queue"); openSheet("i-r04"); },
+      target: function () { return document.querySelector(".sheet a.linkbtn:not([hidden])"); },
+      action: { label: "Read the chat", fn: function () { showChat(CHAT + "portfolio-outline"); } } },
+    { text: "The fourth recurrence. Claude diagnosed; I decided to fix the cause, not patch one screen again. The note records what was ruled out.",
+      setup: function () { closeSheet(); openSheet("i-d12"); }, target: notesBox,
+      action: { label: "Read the chat", fn: function () { showChat(CHAT + "def-012"); } } },
+    { text: "The pattern became a planned action: options weighed, one chosen, a success measure set, and a condition for revisiting it.",
+      setup: function () { closeSheet(); openSheet("i-r07"); }, target: notesBox },
+    { text: "Work is planned in passes: quick fixes first, shared causes together, bigger changes later. REQ-002 waits on REQ-007.",
+      setup: function () { closeSheet(); openSheet("i-r02"); }, target: notesBox },
+    { text: "What is not being built matters too. This was declined with a reason and a condition for revisiting it.",
+      setup: function () { closeSheet(); openSheet("i-r09"); }, target: notesBox }
+  ];
+
+  function tourStart() {
+    tourEnd(false); tourIx = 0; tourUi = {};
+    var u = tourUi;
+    u.block = el("div", { class: "tour-block" });
+    u.hole = el("div", { class: "tour-hole" });
+    u.n = el("div", { class: "tour-n" });
+    u.t = el("p", { class: "tour-t" });
+    u.back = el("button", { class: "btn", type: "button", text: "Back", onclick: function () { tourGo(-1); } });
+    u.next = el("button", { class: "btn primary", type: "button", onclick: function () { tourGo(1); } });
+    u.act = el("button", { class: "btn", type: "button", hidden: true });
+    u.skip = el("button", { class: "skip", type: "button", text: "Skip tour", onclick: function () { tourEnd(false); } });
+    u.tip = el("div", { class: "tour-tip", role: "dialog", "aria-label": "Guided tour" }, u.n, u.t, el("div", { class: "tour-btns" }, u.back, u.next, u.act, u.skip));
+    document.body.append(u.block, u.hole, u.tip);
+    u.keys = function (e) { if (e.key === "Escape" && !dmClose) { e.stopPropagation(); tourEnd(false); } };
+    u.resize = function () { tourPlace(false); };
+    document.addEventListener("keydown", u.keys, true); window.addEventListener("resize", u.resize);
+    tourShow();
+  }
+  function tourShow() {
+    var s = TOUR[tourIx], u = tourUi;
+    s.setup();
+    u.n.textContent = "Step " + (tourIx + 1) + " of " + TOUR.length;
+    u.t.textContent = s.text;
+    u.back.disabled = tourIx === 0;
+    u.next.textContent = tourIx === TOUR.length - 1 ? "Finish" : "Next";
+    if (s.action) { u.act.hidden = false; u.act.textContent = s.action.label; u.act.onclick = s.action.fn; } else u.act.hidden = true;
+    setTimeout(function () { if (tourUi !== u) return; tourPlace(true); u.next.focus(); }, 140);
+  }
+  function tourGo(d) {
+    var n = tourIx + d;
+    if (n < 0) return;
+    if (n >= TOUR.length) { tourEnd(true); return; }
+    tourIx = n; tourShow();
+  }
+  function tourPlace(scroll) {
+    var u = tourUi; if (!u) return;
+    var t = TOUR[tourIx].target(), tip = u.tip, hole = u.hole, vw = window.innerWidth, vh = window.innerHeight, narrow = vw <= 700;
+    if (!t) { hole.style.display = "none"; tip.style.left = Math.max(12, (vw - tip.offsetWidth) / 2) + "px"; tip.style.top = Math.max(12, (vh - tip.offsetHeight) / 2) + "px"; return; }
+    if (scroll) t.scrollIntoView({ block: narrow ? "start" : "center", inline: "nearest" });
+    var r = t.getBoundingClientRect(), pad = 6;
+    var top = Math.max(4, r.top - pad), left = Math.max(4, r.left - pad), bottom = Math.min(vh - 4, r.bottom + pad), right = Math.min(vw - 4, r.right + pad);
+    hole.style.display = "block"; hole.style.top = top + "px"; hole.style.left = left + "px"; hole.style.width = Math.max(0, right - left) + "px"; hole.style.height = Math.max(0, bottom - top) + "px";
+    if (narrow) { tip.style.top = ""; tip.style.left = ""; return; }
+    var tw = tip.offsetWidth, th = tip.offsetHeight, gap = 14, x, y;
+    if (vh - bottom >= th + gap + 8) { y = bottom + gap; x = Math.min(Math.max(12, left), vw - tw - 12); }
+    else if (top >= th + gap + 8) { y = top - gap - th; x = Math.min(Math.max(12, left), vw - tw - 12); }
+    else if (left >= tw + gap + 8) { x = left - gap - tw; y = Math.min(Math.max(12, top), vh - th - 12); }
+    else if (vw - right >= tw + gap + 8) { x = right + gap; y = Math.min(Math.max(12, top), vh - th - 12); }
+    else { x = Math.max(12, (vw - tw) / 2); y = vh - th - 16; }
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function tourEnd(finished) {
+    var u = tourUi; if (!u) return;
+    document.removeEventListener("keydown", u.keys, true); window.removeEventListener("resize", u.resize);
+    [u.block, u.hole, u.tip].forEach(function (n) { n.remove(); });
+    tourUi = null; tourIx = -1; closeSheet();
+    try { sessionStorage.setItem("fb-demo-toured", "1"); } catch (e) {}
+    if (finished) showClosing();
+  }
+
+  /* modals: one at a time; Escape closes the modal before anything underneath */
+  function openModal(box) {
+    if (dmClose) dmClose();
+    var m = el("div", { class: "dm", id: "demoModal" }, box);
+    var close = function () { m.remove(); dmClose = null; if (tourUi) tourUi.next.focus(); };
+    dmClose = close;
+    m.addEventListener("click", function (e) { if (e.target === m) close(); });
+    document.body.append(m);
+    return close;
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && dmClose) { e.stopImmediatePropagation(); dmClose(); } }, true);
+
+  function showChat(url) {
+    var c = (window.FB_CHATS || {})[url]; if (!c) return;
+    var close;
+    var box = el("div", { class: "dm-box", role: "dialog", "aria-modal": "true", "aria-label": c.title },
+      el("div", { class: "dm-head" }, el("div", {}, el("h2", { text: c.title }), el("p", { text: "Mock transcript" })), el("button", { class: "btn xbtn", type: "button", "aria-label": "Close", text: "✕", onclick: function () { close(); } })),
+      el("div", { class: "dm-body" }, c.turns.map(function (t) { return el("div", { class: "turn " + (t[0] === "You" ? "you" : "claude") }, el("b", { text: t[0] }), el("div", { text: t[1] })); })),
+      el("div", { class: "dm-foot", text: "Demo transcript. In the real Hub this link opens the actual chat where the work and the decision happened, outside the Hub." }));
+    close = openModal(box);
+  }
+  function showClosing() {
+    var close;
+    function pt(h, p) { return el("div", {}, el("h3", { text: h }), el("p", { text: p })); }
+    var box = el("div", { class: "dm-box", role: "dialog", "aria-modal": "true", "aria-label": "What this shows" },
+      el("div", { class: "dm-head" }, el("div", {}, el("h2", { text: "What this shows" }), el("p", { text: "The data is invented. The way of working is mine." }))),
+      el("div", { class: "dm-body" },
+        pt("Systems thinking", "One cause sat behind four defects across three products, so I fixed the system and not the symptom. Capture happens inside the work, and the logging skill reuses existing root-cause wording, so the records are consistent enough to expose patterns like this."),
+        pt("Strategic product planning", "Options were weighed and one chosen, with a success measure. Work is sequenced by what it unblocks, and what is not being built is written down with a condition for revisiting it."),
+        pt("A human decision point", "Claude drafts and logs. Only I move an item to Verify or Done.")),
+      el("div", { class: "dm-foot btnrow" },
+        el("button", { class: "btn primary", type: "button", text: "Explore on your own", onclick: function () { close(); } }),
+        el("button", { class: "btn", type: "button", text: "Replay tour", onclick: function () { close(); tourStart(); } })));
+    close = openModal(box);
+  }
+  function chatLink(e) {
+    var a = e.target.closest && e.target.closest("a[href^='https://demo.invalid/chat/']");
+    if (!a) return;
+    e.preventDefault(); showChat(a.getAttribute("href"));
+  }
+  document.addEventListener("click", chatLink); document.addEventListener("auxclick", chatLink);
+  $("#resetBtn").addEventListener("click", resetDemo);
+  $("#replayBtn").addEventListener("click", tourStart);
+  $("#newBtn").addEventListener("click", function () { openSheet(null); });
+  $("#copyOpen").addEventListener("click", copyOpen);
+  $("#productsBtn").addEventListener("click", openProducts);
+  $("#exportCsv").addEventListener("click", function () { exportCsv(false); });
+  $("#exportAll").addEventListener("click", function () { exportCsv(true); });
+  $("#tabQueue").addEventListener("click", function () { setTab("queue"); });
+  $("#tabTrends").addEventListener("click", function () { setTab("trends"); });
+  $("#fq").addEventListener("input", function (e) { F.q = e.target.value; renderList(); });
+  document.querySelectorAll("#fType button").forEach(function (b) { b.addEventListener("click", function () { F.type = b.dataset.v; renderAll(); }); });
+  $("#fPlatform").addEventListener("change", function (e) { F.platform = e.target.value; renderAll(); });
+  $("#fSort").addEventListener("change", function (e) { F.sort = e.target.value; renderAll(); });
+  $("#fProduct").addEventListener("change", function (e) { var v = e.target.value; if (v === "__multi") return; F.products = v === "all" ? [] : [v]; renderAll(); });
+
+  showApp();
+})();
+</script>
+</body>
+</html>
