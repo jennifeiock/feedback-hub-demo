@@ -191,10 +191,40 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 /* demo additions */
 .k-output{--k:var(--p3);--k-bg:var(--p3-bg)}
 .demobar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
+.cl-box{width:min(860px,100%);padding:20px 22px 16px;border:1px solid var(--ink-2);max-height:calc(100vh - 24px);overflow:auto}
+.cl-box .dm-foot{position:sticky;bottom:-16px;background:var(--surface);padding:10px 0 4px;margin-top:8px;border-top:1px solid var(--line)}
+.cl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:6px}
+.cl-tile{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;padding:16px;background:var(--surface);animation:clin .5s ease both}
+.cl-tile:nth-child(2){animation-delay:.12s}.cl-tile:nth-child(3){animation-delay:.24s}
+@keyframes clin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cl-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:10px}
+.cl-tile h3{margin:0 0 8px;font-size:15px}
+.cl-big{font-size:34px;font-weight:700;line-height:1.05;color:var(--accent)}
+.cl-cap{color:var(--ink-2);font-size:13px;margin:4px 0 10px}
+.cl-tile p{margin:0 0 12px;font-size:15px;line-height:1.45}
+.cl-chip{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--ink-2)}
+@media (max-width:700px){.cl-grid{grid-template-columns:1fr;gap:10px}.cl-box{padding:14px}.cl-tile{padding:12px 14px}.cl-ic{float:left;margin:0 10px 4px 0;width:34px;height:34px}.cl-tile h3{margin:0;padding-top:8px;font-size:15px}.cl-big{clear:both;font-size:26px;margin-top:6px}.cl-tile p{margin-bottom:8px}}
+@media (prefers-reduced-motion:reduce){.cl-tile{animation:none}}
+.intro{background:rgba(0,0,0,.72)}
+.in-box{width:min(820px,100%);padding:20px 22px 16px;border:1px solid var(--ink-2);max-height:calc(100vh - 24px);overflow:auto}
+.in-kicker{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.in-head{margin:0 0 4px;font-size:22px;line-height:1.25}.in-sub{margin:0 0 12px;color:var(--ink-2);font-size:15px}
+.in-bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:14px}.in-bar i{display:block;height:100%;width:0;background:var(--accent)}.in-bar.in-full i{width:100%}
+.in-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.in-card{position:relative;border:2px solid var(--line);border-radius:10px;padding:14px;opacity:.35;transition:opacity .4s ease,border-color .4s ease;min-height:170px}
+.in-card.in-on{opacity:1;border-color:var(--accent)}
+.in-card:not(:last-child)::after{content:"\2192";position:absolute;right:-24px;top:50%;transform:translateY(-50%);font-size:22px;line-height:1;color:var(--accent);opacity:0;transition:opacity .4s ease}.in-card.in-on:not(:last-child)::after{opacity:1}
+.in-n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:600 13px/1 var(--mono);margin-bottom:8px}
+.in-lab{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px}
+.in-body p{margin:0 0 8px;font-size:16px;line-height:1.4}
+.in-row{display:grid;gap:2px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.in-key{font:600 12px/1.6 var(--mono)}
+.in-note{color:var(--ink-2)}
+@media (max-width:700px){.in-cards{grid-template-columns:1fr;gap:28px}.in-card{min-height:0}.in-card:not(:last-child)::after{content:"\2193";right:auto;left:50%;top:auto;bottom:-27px;transform:translateX(-50%)}.in-head{font-size:18px}.in-box{padding:14px 14px 12px}.in-sub{margin-bottom:8px;font-size:14px}.in-bar{margin-bottom:10px}.in-card{padding:10px 12px}.in-n{display:inline-grid;margin:0 8px 6px 0}.in-lab{display:inline-block;margin-bottom:6px}.in-body p{font-size:15px;margin:0 0 6px}.in-row{padding:4px 0;font-size:14px}.in-note{margin-bottom:0!important}.dm-foot{margin-top:8px}}
+@media (prefers-reduced-motion:reduce){.in-card,.in-bar i{transition:none}.tour-hole,.tour-tip{transition:none}}
 .demobtns{display:flex;gap:8px}
 .tour-block{position:fixed;inset:0;z-index:100}
-.tour-hole{position:fixed;z-index:101;border-radius:8px;box-shadow:0 0 0 9999px rgba(10,14,25,.62);outline:2px solid #fff;pointer-events:none}
-.tour-tip{position:fixed;z-index:102;width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tour-hole{transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease;position:fixed;z-index:101;border-radius:8px;box-shadow:0 0 0 9999px rgba(10,14,25,.62);outline:2px solid #fff;pointer-events:none}
+.tour-tip{transition:opacity .2s ease,left .25s ease,top .25s ease;position:fixed;z-index:102;width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .tour-n{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
 .tour-t{margin:0 0 12px;font-size:15px;line-height:1.45}
 .tour-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1159,15 +1189,65 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 
   /* ---------- demo: spotlight tour, reset, mock chat transcripts ---------- */
   var CHAT = "https://demo.invalid/chat/", dmClose = null, tourIx = -1, tourUi = null;
+  /* ---------- opening: a short silent animation of how work gets into the Hub ---------- */
+  var introUi = null;
+  var INTRO_CSS_DONE = true;
+  function introEnd(thenTour) {
+    var u = introUi; if (!u) return;
+    u.timers.forEach(clearTimeout); document.removeEventListener("keydown", u.keys, true);
+    u.root.remove(); introUi = null;
+    if (thenTour) tourStart();
+  }
+  function introStart() {
+    if (introUi) return;
+    tourEnd(false); if (dmClose) dmClose();
+    try { sessionStorage.setItem("fb-demo-toured", "1"); } catch (e) {}
+    closeSheet();
+    var u = introUi = { timers: [] };
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var TOTAL = 7000;
+    u.skip = el("button", { class: "btn", type: "button", text: "Skip intro", onclick: function () { introEnd(true); } });
+    u.go = el("button", { class: "btn primary", type: "button", text: "Start the tour", hidden: true, onclick: function () { introEnd(true); } });
+    u.bar = el("div", { class: "in-bar" }, el("i"));
+    function card(n, label, body) { return el("div", { class: "in-card" }, el("div", { class: "in-n", text: n }), el("div", { class: "in-lab", text: label }), body); }
+    u.c1 = card("1", "In the chat", el("div", { class: "in-body" }, el("p", { text: "I am mid-task in a chat. Two side ideas come up: a broken contact link, and an idea for a demo." })));
+    u.chat = el("div", { class: "in-body in-chat" }, el("p", {}, el("b", { text: "Claude: " }), "Good place to pause. Log both?"), el("p", {}, el("b", { text: "Me: " }), "Yes."));
+    u.c2 = card("2", "At a natural pause", u.chat);
+    u.hub = el("div", { class: "in-body in-hub" },
+      el("div", { class: "in-row" }, el("span", { class: "in-key", text: "DEF-014" }), el("span", { class: "in-title", text: "Contact link opens a blank mail window" })),
+      el("div", { class: "in-row" }, el("span", { class: "in-key", text: "REQ-004" }), el("span", { class: "in-title", text: "Two-minute guided demo for each case study" })),
+      el("p", { class: "in-note", text: "I never left the chat. No new tab, no form." }));
+    u.c3 = card("3", "In the Hub", u.hub);
+    u.root = el("div", { class: "dm intro", id: "introView", role: "dialog", "aria-modal": "true", "aria-label": "How I get work into the Hub" },
+      el("div", { class: "dm-box in-box" },
+        el("div", { class: "in-kicker", text: "How I get work in" }),
+        el("h2", { class: "in-head", text: "I capture without leaving my work" }),
+        el("p", { class: "in-sub", text: "One capture, start to finish. This is how I log an item today." }),
+        u.bar,
+        el("div", { class: "in-cards" }, u.c1, u.c2, u.c3),
+        el("div", { class: "dm-foot btnrow" }, u.go, u.skip)));
+    document.body.append(u.root);
+    u.keys = function (e) { if (e.key === "Escape") { e.stopImmediatePropagation(); introEnd(true); } };
+    document.addEventListener("keydown", u.keys, true);
+    function lit(c) { c.classList.add("in-on"); }
+    function done() { u.go.hidden = false; u.skip.hidden = true; u.go.focus(); }
+    if (reduce) { [u.c1, u.c2, u.c3].forEach(lit); u.bar.classList.add("in-full"); done(); return; }
+    lit(u.c1);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { u.bar.firstChild.style.transition = "width " + TOTAL + "ms linear"; u.bar.firstChild.style.width = "100%"; }); });
+    u.timers.push(setTimeout(function () { lit(u.c2); }, 2200));
+    u.timers.push(setTimeout(function () { lit(u.c3); }, 4400));
+    u.timers.push(setTimeout(done, TOTAL));
+    u.skip.focus();
+  }
   function showApp() {
     $("#appView").hidden = false; renderAll();
     load().then(function () {
       var seen = false; try { seen = sessionStorage.getItem("fb-demo-toured") === "1"; } catch (e) {}
-      if (!seen) setTimeout(tourStart, 350);
+      if (!seen) setTimeout(introStart, 350);
     });
   }
   function resetDemo() {
-    tourEnd(false);
+    introEnd(false); tourEnd(false);
     try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
     db = null; F.products = []; F.type = "all"; F.statuses = OPEN_IDS.slice(); F.platform = "all"; F.q = ""; $("#fq").value = "";
     closeSheet(); setTab("queue"); load().then(function () { toast("Demo reset to its starting data."); });
@@ -1176,22 +1256,21 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   function notesBox() { return document.querySelector("#fNotes"); }
 
   var TOUR = [
-    { text: "Four defects across three products share one cause: dates stored as text. Trends only groups identical wording, so consistent capture matters.",
+    { text: "Four defects across three products share one cause: dates stored as text. Trends only groups identical wording, so I capture them consistently.",
       setup: function () { closeSheet(); trendKind = "defect"; setTab("trends"); },
       target: function () { var h = byText("#trendsView .card h3", "Shared root causes"); return h && h.closest(".card"); } },
-    { text: "Ideas and bugs surface mid-task. This chat held two and logged both at a pause, so the work never lost focus.",
-      setup: function () { closeSheet(); setTab("queue"); openSheet("i-r04"); },
-      target: function () { return document.querySelector(".sheet a.linkbtn:not([hidden])"); },
-      action: { label: "Read the chat", fn: function () { showChat(CHAT + "portfolio-outline"); } } },
-    { text: "The fourth recurrence. Claude diagnosed; I decided to fix the cause, not patch one screen again. The note records what was ruled out.",
-      setup: function () { closeSheet(); openSheet("i-d12"); }, target: notesBox,
+    { text: "Ideas and bugs surface mid-task. In this chat I raised two and Claude logged both at a pause, so I never lost focus. Click Open to read it.",
+      sheet: true, setup: function () { setTab("queue"); openSheet("i-r04"); },
+      target: function () { return document.querySelector(".sheet a.linkbtn:not([hidden])"); }, clickable: true },
+    { text: "The fourth recurrence. I chose to fix the cause, not patch one screen. The three earlier defects are linked in Related items, above the notes.",
+      sheet: true, setup: function () { openSheet("i-d12"); }, target: notesBox,
       action: { label: "Read the chat", fn: function () { showChat(CHAT + "def-012"); } } },
-    { text: "The pattern became a planned action: options weighed, one chosen, a success measure set, and a condition for revisiting it.",
-      setup: function () { closeSheet(); openSheet("i-r07"); }, target: notesBox },
-    { text: "Work is planned in passes: quick fixes first, shared causes together, bigger changes later. REQ-002 waits on REQ-007.",
-      setup: function () { closeSheet(); openSheet("i-r02"); }, target: notesBox },
-    { text: "What is not being built matters too. This was declined with a reason and a condition for revisiting it.",
-      setup: function () { closeSheet(); openSheet("i-r09"); }, target: notesBox }
+    { text: "I turned the pattern into a plan: I weighed options, chose one, set a success measure and a condition for revisiting it.",
+      sheet: true, setup: function () { openSheet("i-r07"); }, target: notesBox },
+    { text: "I plan work in passes: quick fixes first, shared causes together, bigger changes later. REQ-002 waits on REQ-007.",
+      sheet: true, setup: function () { openSheet("i-r02"); }, target: notesBox },
+    { text: "What I am not building matters too. I declined this with a reason and a condition for revisiting it.",
+      sheet: true, setup: function () { openSheet("i-r09"); }, target: notesBox }
   ];
 
   function tourStart() {
@@ -1199,6 +1278,8 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     var u = tourUi;
     u.block = el("div", { class: "tour-block" });
     u.hole = el("div", { class: "tour-hole" });
+    u.block.addEventListener("mousemove", function (e) { u.block.style.cursor = tourHit(e) ? "pointer" : ""; });
+    u.block.addEventListener("click", function (e) { var t = tourHit(e); if (t) t.click(); });
     u.n = el("div", { class: "tour-n" });
     u.t = el("p", { class: "tour-t" });
     u.back = el("button", { class: "btn", type: "button", text: "Back", onclick: function () { tourGo(-1); } });
@@ -1215,12 +1296,21 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   function tourShow() {
     var s = TOUR[tourIx], u = tourUi;
     s.setup();
+    var sh = s.sheet ? document.querySelector(".sheet") : null;
+    if (sh) { sh.style.transition = "none"; sh.style.opacity = "0"; }
+    u.tip.style.opacity = "0";
     u.n.textContent = "Step " + (tourIx + 1) + " of " + TOUR.length;
     u.t.textContent = s.text;
-    u.back.disabled = tourIx === 0;
+    u.back.hidden = tourIx === 0;
     u.next.textContent = tourIx === TOUR.length - 1 ? "Finish" : "Next";
     if (s.action) { u.act.hidden = false; u.act.textContent = s.action.label; u.act.onclick = s.action.fn; } else u.act.hidden = true;
-    setTimeout(function () { if (tourUi !== u) return; tourPlace(true); u.next.focus(); }, 140);
+    setTimeout(function () { if (tourUi !== u) return; tourPlace(true); if (sh) { sh.style.transition = "opacity .2s"; sh.style.opacity = "1"; } u.tip.style.opacity = "1"; u.next.focus({ preventScroll: true }); }, 140);
+  }
+  function tourHit(e) {
+    var s = TOUR[tourIx]; if (!s || !s.clickable) return null;
+    var t = s.target(); if (!t) return null;
+    var r = t.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? t : null;
   }
   function tourGo(d) {
     var n = tourIx + d;
@@ -1271,22 +1361,32 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     var close;
     var box = el("div", { class: "dm-box", role: "dialog", "aria-modal": "true", "aria-label": c.title },
       el("div", { class: "dm-head" }, el("div", {}, el("h2", { text: c.title }), el("p", { text: "Mock transcript" })), el("button", { class: "btn xbtn", type: "button", "aria-label": "Close", text: "✕", onclick: function () { close(); } })),
-      el("div", { class: "dm-body" }, c.turns.map(function (t) { return el("div", { class: "turn " + (t[0] === "You" ? "you" : "claude") }, el("b", { text: t[0] }), el("div", { text: t[1] })); })),
+      el("div", { class: "dm-body" }, c.turns.map(function (t) { return el("div", { class: "turn " + (t[0] === "You" ? "you" : "claude") }, el("b", { text: t[0] === "You" ? "Me" : t[0] }), el("div", { text: t[1] })); })),
       el("div", { class: "dm-foot", text: "Demo transcript. In the real Hub this link opens the actual chat where the work and the decision happened, outside the Hub." }));
     close = openModal(box);
   }
   function showClosing() {
     var close;
-    function pt(h, p) { return el("div", {}, el("h3", { text: h }), el("p", { text: p })); }
-    var box = el("div", { class: "dm-box", role: "dialog", "aria-modal": "true", "aria-label": "What this shows" },
-      el("div", { class: "dm-head" }, el("div", {}, el("h2", { text: "What this shows" }), el("p", { text: "The data is invented. The way of working is mine." }))),
-      el("div", { class: "dm-body" },
-        pt("Systems thinking", "One cause sat behind four defects across three products, so I fixed the system and not the symptom. Capture happens inside the work, and the logging skill reuses existing root-cause wording, so the records are consistent enough to expose patterns like this."),
-        pt("Strategic product planning", "Options were weighed and one chosen, with a success measure. Work is sequenced by what it unblocks, and what is not being built is written down with a condition for revisiting it."),
-        pt("A human decision point", "Claude drafts and logs. Only I move an item to Verify or Done.")),
+    var ICONS = {
+      sys: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="4.5" cy="5.5" r="1.8"/><circle cx="19.5" cy="5.5" r="1.8"/><circle cx="4.5" cy="18.5" r="1.8"/><circle cx="19.5" cy="18.5" r="1.8"/><path d="M6 7l4.2 3.6M18 7l-4.2 3.6M6 17l4.2-3.6M18 17l-4.2-3.6"/></svg>',
+      plan: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M18 5l3 0M21 5v3"/></svg>',
+      human: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-7"/></svg>'
+    };
+    function tile(icon, label, big, cap, body, chip) {
+      var ic = el("div", { class: "cl-ic" }); ic.innerHTML = ICONS[icon];
+      return el("div", { class: "cl-tile" }, ic, el("h3", { text: label }), el("div", { class: "cl-big", text: big }), el("div", { class: "cl-cap", text: cap }), el("p", { text: body }), el("span", { class: "cl-chip", text: chip }));
+    }
+    var box = el("div", { class: "dm-box cl-box", role: "dialog", "aria-modal": "true", "aria-label": "What this shows" },
+      el("div", { class: "in-kicker", text: "What this shows" }),
+      el("h2", { class: "in-head", text: "Three things I want you to take away" }),
+      el("p", { class: "in-sub", text: "The data is invented. The way of working is mine." }),
+      el("div", { class: "cl-grid" },
+        tile("sys", "Systems thinking", "4 \u2192 1", "four defects, one cause", "I fixed the system, not the symptom. My logging skill reuses existing root-cause wording, so patterns like this show up.", "Steps 1 and 3"),
+        tile("plan", "Strategic product planning", "3 passes", "quick fixes, shared causes, bigger changes", "I weigh options, set a success measure, sequence work by what it unblocks, and write down what I am not building.", "Steps 4 to 6"),
+        tile("human", "A human decision point", "1 owner", "of Verify and Done", "Claude drafts and logs. Only I move an item to Verify or Done.", "Step 3")),
       el("div", { class: "dm-foot btnrow" },
         el("button", { class: "btn primary", type: "button", text: "Explore on your own", onclick: function () { close(); } }),
-        el("button", { class: "btn", type: "button", text: "Replay tour", onclick: function () { close(); tourStart(); } })));
+        el("button", { class: "btn", type: "button", text: "Replay intro and tour", onclick: function () { close(); introStart(); } })));
     close = openModal(box);
   }
   function chatLink(e) {
@@ -1296,7 +1396,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   }
   document.addEventListener("click", chatLink); document.addEventListener("auxclick", chatLink);
   $("#resetBtn").addEventListener("click", resetDemo);
-  $("#replayBtn").addEventListener("click", tourStart);
+  $("#replayBtn").addEventListener("click", introStart);
   $("#newBtn").addEventListener("click", function () { openSheet(null); });
   $("#copyOpen").addEventListener("click", copyOpen);
   $("#productsBtn").addEventListener("click", openProducts);

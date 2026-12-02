@@ -25,13 +25,13 @@ I build and maintain several tools, and I am both the product manager and sole u
 
 ## How items get in
 
-Capture was the first thing I had to get right; a poorly fed backlog is useless. I went through three versions.
+Capture was the first thing I had to get right; a poorly fed backlog is useless. I went through three versions, each an iteration on the one before. The first two are history. The third is what I use today and what the demo shows.
 
 | Version | How I reported | Context switches | What went wrong |
 |---|---|---|---|
 | Standalone Hub | Open the Hub, pick a product, fill in the fields, return to my work | 2 | Every report cost me my focus |
 | A link to the Hub inside each app | One click to a new tab, fill in the form, return | 2 (out and back), but one step shorter | It worked for apps. It did nothing for a Claude chat |
-| A logging skill, inside the chat | Say what happened. Claude checks for duplicates, says what it would log, and logs it after I reply "yes" | 0, plus one confirm reply | Depends on a connector I had to learn to trust |
+| A logging skill, inside the chat (what I use today) | Say what happened. Claude checks for duplicates, says what it would log, and logs it after I reply "yes" | 0, plus one confirm reply | Depends on a connector I had to learn to trust |
 
 The counts come from how the screens work, not from timing. **I have not measured time saved.** The design intent is less friction so reporting is fast and effective and I stay on task.
 
