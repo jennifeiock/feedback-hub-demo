@@ -191,6 +191,20 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 /* demo additions */
 .k-output{--k:var(--p3);--k-bg:var(--p3-bg)}
 .demobar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
+.cl-box{width:min(860px,100%);padding:20px 22px 16px;border:1px solid var(--ink-2);max-height:calc(100vh - 24px);overflow:auto}
+.cl-box .dm-foot{position:sticky;bottom:-16px;background:var(--surface);padding:10px 0 4px;margin-top:8px;border-top:1px solid var(--line)}
+.cl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:6px}
+.cl-tile{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;padding:16px;background:var(--surface);animation:clin .5s ease both}
+.cl-tile:nth-child(2){animation-delay:.12s}.cl-tile:nth-child(3){animation-delay:.24s}
+@keyframes clin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cl-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:10px}
+.cl-tile h3{margin:0 0 8px;font-size:15px}
+.cl-big{font-size:34px;font-weight:700;line-height:1.05;color:var(--accent)}
+.cl-cap{color:var(--ink-2);font-size:13px;margin:4px 0 10px}
+.cl-tile p{margin:0 0 12px;font-size:15px;line-height:1.45}
+.cl-chip{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--ink-2)}
+@media (max-width:700px){.cl-grid{grid-template-columns:1fr;gap:10px}.cl-box{padding:14px}.cl-tile{padding:12px 14px}.cl-ic{float:left;margin:0 10px 4px 0;width:34px;height:34px}.cl-tile h3{margin:0;padding-top:8px;font-size:15px}.cl-big{clear:both;font-size:26px;margin-top:6px}.cl-tile p{margin-bottom:8px}}
+@media (prefers-reduced-motion:reduce){.cl-tile{animation:none}}
 .intro{background:rgba(0,0,0,.72)}
 .in-box{width:min(820px,100%);padding:20px 22px 16px;border:1px solid var(--ink-2);max-height:calc(100vh - 24px);overflow:auto}
 .in-kicker{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
@@ -1353,13 +1367,23 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   }
   function showClosing() {
     var close;
-    function pt(h, p) { return el("div", {}, el("h3", { text: h }), el("p", { text: p })); }
-    var box = el("div", { class: "dm-box", role: "dialog", "aria-modal": "true", "aria-label": "What this shows" },
-      el("div", { class: "dm-head" }, el("div", {}, el("h2", { text: "What this shows" }), el("p", { text: "The data is invented. The way of working is mine." }))),
-      el("div", { class: "dm-body" },
-        pt("Systems thinking", "One cause sat behind four defects across three products, so I fixed the system and not the symptom. I capture inside my work, and my logging skill reuses existing root-cause wording, so my records are consistent enough to expose patterns like this."),
-        pt("Strategic product planning", "I weigh options and choose one, with a success measure. I sequence work by what it unblocks, and I write down what I am not building, with a condition for revisiting it."),
-        pt("A human decision point", "Claude drafts and logs. Only I move an item to Verify or Done.")),
+    var ICONS = {
+      sys: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="4.5" cy="5.5" r="1.8"/><circle cx="19.5" cy="5.5" r="1.8"/><circle cx="4.5" cy="18.5" r="1.8"/><circle cx="19.5" cy="18.5" r="1.8"/><path d="M6 7l4.2 3.6M18 7l-4.2 3.6M6 17l4.2-3.6M18 17l-4.2-3.6"/></svg>',
+      plan: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M18 5l3 0M21 5v3"/></svg>',
+      human: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-7"/></svg>'
+    };
+    function tile(icon, label, big, cap, body, chip) {
+      var ic = el("div", { class: "cl-ic" }); ic.innerHTML = ICONS[icon];
+      return el("div", { class: "cl-tile" }, ic, el("h3", { text: label }), el("div", { class: "cl-big", text: big }), el("div", { class: "cl-cap", text: cap }), el("p", { text: body }), el("span", { class: "cl-chip", text: chip }));
+    }
+    var box = el("div", { class: "dm-box cl-box", role: "dialog", "aria-modal": "true", "aria-label": "What this shows" },
+      el("div", { class: "in-kicker", text: "What this shows" }),
+      el("h2", { class: "in-head", text: "Three things I want you to take away" }),
+      el("p", { class: "in-sub", text: "The data is invented. The way of working is mine." }),
+      el("div", { class: "cl-grid" },
+        tile("sys", "Systems thinking", "4 \u2192 1", "four defects, one cause", "I fixed the system, not the symptom. My logging skill reuses existing root-cause wording, so patterns like this show up.", "Steps 1 and 3"),
+        tile("plan", "Strategic product planning", "3 passes", "quick fixes, shared causes, bigger changes", "I weigh options, set a success measure, sequence work by what it unblocks, and write down what I am not building.", "Steps 4 to 6"),
+        tile("human", "A human decision point", "1 owner", "of Verify and Done", "Claude drafts and logs. Only I move an item to Verify or Done.", "Step 3")),
       el("div", { class: "dm-foot btnrow" },
         el("button", { class: "btn primary", type: "button", text: "Explore on your own", onclick: function () { close(); } }),
         el("button", { class: "btn", type: "button", text: "Replay intro and tour", onclick: function () { close(); introStart(); } })));
