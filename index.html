@@ -1195,18 +1195,18 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     u.go = el("button", { class: "btn primary", type: "button", text: "Start the tour", hidden: true, onclick: function () { introEnd(true); } });
     u.bar = el("div", { class: "in-bar" }, el("i"));
     function card(n, label, body) { return el("div", { class: "in-card" }, el("div", { class: "in-n", text: n }), el("div", { class: "in-lab", text: label }), body); }
-    u.c1 = card("1", "In the chat", el("div", { class: "in-body" }, el("p", { text: "You are mid-task. Two side ideas come up: a broken contact link, and an idea for a demo." })));
-    u.chat = el("div", { class: "in-body in-chat" }, el("p", {}, el("b", { text: "Claude: " }), "Good place to pause. Log both?"), el("p", {}, el("b", { text: "You: " }), "Yes."));
+    u.c1 = card("1", "In the chat", el("div", { class: "in-body" }, el("p", { text: "I am mid-task in a chat. Two side ideas come up: a broken contact link, and an idea for a demo." })));
+    u.chat = el("div", { class: "in-body in-chat" }, el("p", {}, el("b", { text: "Claude: " }), "Good place to pause. Log both?"), el("p", {}, el("b", { text: "Me: " }), "Yes."));
     u.c2 = card("2", "At a natural pause", u.chat);
     u.hub = el("div", { class: "in-body in-hub" },
       el("div", { class: "in-row" }, el("span", { class: "in-key", text: "DEF-014" }), el("span", { class: "in-title", text: "Contact link opens a blank mail window" })),
       el("div", { class: "in-row" }, el("span", { class: "in-key", text: "REQ-004" }), el("span", { class: "in-title", text: "Two-minute guided demo for each case study" })),
-      el("p", { class: "in-note", text: "No new tab. No form." }));
+      el("p", { class: "in-note", text: "I never left the chat. No new tab, no form." }));
     u.c3 = card("3", "In the Hub", u.hub);
-    u.root = el("div", { class: "dm intro", id: "introView", role: "dialog", "aria-modal": "true", "aria-label": "How work gets into the Hub" },
+    u.root = el("div", { class: "dm intro", id: "introView", role: "dialog", "aria-modal": "true", "aria-label": "How I get work into the Hub" },
       el("div", { class: "dm-box in-box" },
-        el("div", { class: "in-kicker", text: "How work gets in" }),
-        el("h2", { class: "in-head", text: "Capture without leaving your work" }),
+        el("div", { class: "in-kicker", text: "How I get work in" }),
+        el("h2", { class: "in-head", text: "I capture without leaving my work" }),
         u.bar,
         el("div", { class: "in-cards" }, u.c1, u.c2, u.c3),
         el("div", { class: "dm-foot btnrow" }, u.go, u.skip)));
@@ -1240,20 +1240,20 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   function notesBox() { return document.querySelector("#fNotes"); }
 
   var TOUR = [
-    { text: "Four defects across three products share one cause: dates stored as text. Trends only groups identical wording, so consistent capture matters.",
+    { text: "Four defects across three products share one cause: dates stored as text. Trends only groups identical wording, so I capture them consistently.",
       setup: function () { closeSheet(); trendKind = "defect"; setTab("trends"); },
       target: function () { var h = byText("#trendsView .card h3", "Shared root causes"); return h && h.closest(".card"); } },
-    { text: "Ideas and bugs surface mid-task. This chat held two and logged both at a pause, so the work never lost focus. Click Open to read it.",
+    { text: "Ideas and bugs surface mid-task. In this chat I raised two and Claude logged both at a pause, so I never lost focus. Click Open to read it.",
       sheet: true, setup: function () { setTab("queue"); openSheet("i-r04"); },
       target: function () { return document.querySelector(".sheet a.linkbtn:not([hidden])"); }, clickable: true },
     { text: "The fourth recurrence. I chose to fix the cause, not patch one screen. The three earlier defects are linked in Related items, above the notes.",
       sheet: true, setup: function () { openSheet("i-d12"); }, target: notesBox,
       action: { label: "Read the chat", fn: function () { showChat(CHAT + "def-012"); } } },
-    { text: "The pattern became a planned action: options weighed, one chosen, a success measure set, and a condition for revisiting it.",
+    { text: "I turned the pattern into a plan: I weighed options, chose one, set a success measure and a condition for revisiting it.",
       sheet: true, setup: function () { openSheet("i-r07"); }, target: notesBox },
-    { text: "Work is planned in passes: quick fixes first, shared causes together, bigger changes later. REQ-002 waits on REQ-007.",
+    { text: "I plan work in passes: quick fixes first, shared causes together, bigger changes later. REQ-002 waits on REQ-007.",
       sheet: true, setup: function () { openSheet("i-r02"); }, target: notesBox },
-    { text: "What is not being built matters too. This was declined with a reason and a condition for revisiting it.",
+    { text: "What I am not building matters too. I declined this with a reason and a condition for revisiting it.",
       sheet: true, setup: function () { openSheet("i-r09"); }, target: notesBox }
   ];
 
@@ -1345,7 +1345,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     var close;
     var box = el("div", { class: "dm-box", role: "dialog", "aria-modal": "true", "aria-label": c.title },
       el("div", { class: "dm-head" }, el("div", {}, el("h2", { text: c.title }), el("p", { text: "Mock transcript" })), el("button", { class: "btn xbtn", type: "button", "aria-label": "Close", text: "✕", onclick: function () { close(); } })),
-      el("div", { class: "dm-body" }, c.turns.map(function (t) { return el("div", { class: "turn " + (t[0] === "You" ? "you" : "claude") }, el("b", { text: t[0] }), el("div", { text: t[1] })); })),
+      el("div", { class: "dm-body" }, c.turns.map(function (t) { return el("div", { class: "turn " + (t[0] === "You" ? "you" : "claude") }, el("b", { text: t[0] === "You" ? "Me" : t[0] }), el("div", { text: t[1] })); })),
       el("div", { class: "dm-foot", text: "Demo transcript. In the real Hub this link opens the actual chat where the work and the decision happened, outside the Hub." }));
     close = openModal(box);
   }
@@ -1355,8 +1355,8 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
     var box = el("div", { class: "dm-box", role: "dialog", "aria-modal": "true", "aria-label": "What this shows" },
       el("div", { class: "dm-head" }, el("div", {}, el("h2", { text: "What this shows" }), el("p", { text: "The data is invented. The way of working is mine." }))),
       el("div", { class: "dm-body" },
-        pt("Systems thinking", "One cause sat behind four defects across three products, so I fixed the system and not the symptom. Capture happens inside the work, and the logging skill reuses existing root-cause wording, so the records are consistent enough to expose patterns like this."),
-        pt("Strategic product planning", "Options were weighed and one chosen, with a success measure. Work is sequenced by what it unblocks, and what is not being built is written down with a condition for revisiting it."),
+        pt("Systems thinking", "One cause sat behind four defects across three products, so I fixed the system and not the symptom. I capture inside my work, and my logging skill reuses existing root-cause wording, so my records are consistent enough to expose patterns like this."),
+        pt("Strategic product planning", "I weigh options and choose one, with a success measure. I sequence work by what it unblocks, and I write down what I am not building, with a condition for revisiting it."),
         pt("A human decision point", "Claude drafts and logs. Only I move an item to Verify or Done.")),
       el("div", { class: "dm-foot btnrow" },
         el("button", { class: "btn primary", type: "button", text: "Explore on your own", onclick: function () { close(); } }),
