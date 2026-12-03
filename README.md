@@ -60,7 +60,6 @@ The transcripts behind each "Open" link are mock chats that follow how the real 
 - **Root cause on defects only.** Feature requests do not carry one, so the Trends view only counts causes where they exist.
 - **Fictional data, fresh repo.** The real Hub tracks personal projects, so nothing was copied into this repo's history. The products and items here are invented.
 - **The demo swaps the data layer.** The interface and logic are the same as the real app. A small in-browser store answers the same calls the live database would, and it resets on demand. The trade-off is that this demo does not show the live database, sign-in or row-level security.
-- **"Outputs and artifacts" exists only in this demo.** I added it to show the Hub tracking tangible things like a site or a resume. The real Hub does not have this product type yet.
 
 ## How it was built
 
